@@ -1,6 +1,6 @@
 # AI-Assisted Android Development — Skills
 
-Eight skills, seven for the pipeline's stages and one for its cost, shipped as the `ai-pipeline` plugin, so each is invoked as
+Nine skills, seven for the pipeline's stages, one for small changes and one for the cost, shipped as the `ai-pipeline` plugin, so each is invoked as
 `/ai-pipeline:<skill>`. **The step-by-step guide is
 [`docs/AI_WORKFLOW.md`](../../../docs/AI_WORKFLOW.md)** — what to type at each stage, what to check
 before moving on, and where the human checkpoints are. It is kept in one place on purpose so
@@ -15,6 +15,7 @@ two copies cannot drift.
 | 4. Gate | `/ai-pipeline:pre-pr-checklist` | GO / CONDITIONAL GO / NO GO |
 | 5. Review | comment `@claude-review` on the PR, then `/ai-pipeline:review-triage` | review fixes + thread replies |
 | 6. Learn | `/ai-pipeline:retrospective` | `RETRO.md` + routed rule changes, on a docs branch |
+| Instead of 1 to 3, for a small change | `/ai-pipeline:quick-fix` | the branch, a short `SPEC.md`, one commit |
 | Any time | `/ai-pipeline:cost-report` | what a feature cost, per stage: dollars, time, tokens |
 
 The review itself is not a skill: it runs in GitHub Actions

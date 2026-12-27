@@ -1,10 +1,11 @@
 # Implementing a feature with the AI pipeline
 
-This project ships six Claude Code skills that cover a feature or fix from raw idea
+This project ships nine Claude Code skills that cover a feature or fix from raw idea
 to post-merge retrospective, as the `ai-pipeline` plugin in
-[`plugins/ai-pipeline/`](../plugins/ai-pipeline/). This is the guide to using them. Two of them
-hand bounded work to an agent (`ai-pipeline:phase-implementer`, `ai-pipeline:pre-pr-gate`): the
-developer skill implements each phase through one, and the pre-PR gate runs as one.
+[`plugins/ai-pipeline/`](../plugins/ai-pipeline/). This is the guide to using them. Three of them
+hand bounded work to an agent (`ai-pipeline:plan-verifier`, `ai-pipeline:phase-implementer`,
+`ai-pipeline:pre-pr-gate`): the architect has its plan checked by one, the developer skill implements each
+phase through one, and the pre-PR gate runs as one.
 
 This repo installs the released plugin, pinned to a tag, as any project would (the commands are
 in [`AI_PIPELINE_ROADMAP.md`](AI_PIPELINE_ROADMAP.md) §2). To work on the pipeline itself, start
@@ -42,6 +43,10 @@ docs/features/movie-search/
 
 `docs/features/movie-search/` is a real worked example — read it before your
 first run to see what each document looks like when finished.
+
+---
+
+**For a small change** there is a [short path](#the-short-path--a-small-change) instead of stages 1 to 3.
 
 ---
 
@@ -565,6 +570,29 @@ baseline numbers a future retrospective is compared against.
 
 ---
 
+## The short path — a small change
+
+```
+/ai-pipeline:quick-fix
+
+The empty state says "No movie" and should say "No movies found".
+```
+
+```
+short spec ──► build ──► pre-PR check ──► PR
+```
+
+Claude finds the cause in the code and shows a spec of about ten lines with one to three criteria. After your
+yes it makes the change with a test, runs the verification and shows you the diff. After your second yes it
+commits, and stage 4 follows as usual. There is no `PLAN.md`, so the check reports plan coverage as "not
+applicable".
+
+**It stops when the change is not small**: a real design choice, a new screen, a database migration, a new
+library, or more than three criteria. Then it suggests the full path, which goes on from the same branch and
+spec. You decide.
+
+---
+
 ## Using it on your own, in a team that does not
 
 Set `{{pipeline-files}}` to `private` in `.claude/pipeline.md`. The pipeline then leaves no trace in the
@@ -573,7 +601,7 @@ repository or the PR:
 - `SPEC.md`, `PLAN.md`, `RETRO.md` and the pipeline's own settings are never committed. They are listed in
   `.git/info/exclude`, which works like `.gitignore` but exists only in your clone.
 - Commits, PR texts and review replies describe the work, never the plan or a criterion's number.
-- What you checked by hand is kept in `PLAN.md`, not in commit messages.
+- What you checked by hand is kept in `PLAN.md` (`SPEC.md` for a quick fix), not in commit messages.
 - The retrospective opens no PR. It words its rules as proposals you can take to the team.
 
 Install the plugin for yourself too: `claude plugin install ai-pipeline@ai-pipeline --scope user`, and the
@@ -627,5 +655,5 @@ To skip the permission prompt, allow `Bash(pipeline-cost *)` in the project's `.
 /ai-pipeline:retrospective    → RETRO.md     → turn lessons into rules
 ```
 
-Skipping a stage is allowed and sometimes correct — a one-line fix does not need
-a spec. Skipping the **checkpoints** inside a stage is where things go wrong.
+For a small change, `/ai-pipeline:quick-fix` replaces the first three. Skipping a stage is allowed
+and sometimes correct. Skipping the **checkpoints** inside a stage is where things go wrong.

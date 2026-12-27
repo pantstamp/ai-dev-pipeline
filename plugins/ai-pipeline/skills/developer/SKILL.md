@@ -26,6 +26,10 @@ guess it.
   most recent PLAN.md and confirm.
 - **Starting phase** (optional) — when resuming.
 
+**A quick fix has no PLAN.md** (its SPEC.md header says `path: quick fix`). The `ai-pipeline:quick-fix` skill builds it;
+only step 5 below applies here. In the PR, `## Changes` is one short list without phase titles, and
+`## References` holds the spec only.
+
 ## Workflow
 
 ### 1. Read context and check out the branch

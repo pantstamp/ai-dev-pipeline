@@ -84,7 +84,8 @@ Untracked files are not in the diff: `Read` them.
 ### Check 1: Plan coverage
 
 If there is no PLAN.md, report **"Not applicable: no PLAN.md"** and go on. Use no stand-in: another
-document in the feature folder is not the agreed plan, however much it looks like one.
+document in the feature folder is not the agreed plan, however much it looks like one. A **quick fix**, whose
+SPEC.md header says `path: quick fix`, has no plan on purpose.
 
 From PLAN.md, collect every path under "Files to create" and "Files to modify", of this PR's phases if one was
 named. Verify:
@@ -114,7 +115,8 @@ Check 1.
 
 First collect the manual verification the user did at the developer checkpoints. It is
 recorded as `Verified-manually:` trailers in the branch's commit messages, which `pre-pr-facts`
-lists. If `{{pipeline-files}}` is `private`, it is in PLAN.md under `## Manual checks` instead.
+lists. If `{{pipeline-files}}` is `private`, it is in PLAN.md under `## Manual checks` instead, or in SPEC.md for
+a quick fix.
 
 Name each criterion by its number in the spec (`AC3`); in a spec without numbers, by its order.
 
@@ -246,6 +248,9 @@ Mark a check the user switched off `⏭️ skipped by you`, and a step skipped b
 run: no SPEC.md/PLAN.md. This verdict covers code quality and CI only, not that the agreed work was
 done."* "Not applicable" does not lower the result: Checks 3–5 and the pre-flight decide it as
 usual. Other documents in the feature folder may be mentioned, never used as criteria.
+
+**For a quick fix** that line says instead: *"Quick fix: there is no PLAN.md by design, so Check 1 does not
+apply."* Check 2 runs as always.
 
 For Check 5, give each finding its own entry:
 

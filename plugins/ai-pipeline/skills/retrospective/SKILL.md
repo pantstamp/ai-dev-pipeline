@@ -59,7 +59,8 @@ RETRO.md is saved on disk only.
   last commit was merged unaddressed
 - `{{lessons}}`, the short list the architect and the plan verifier read (unless `none`)
 - SPEC.md and PLAN.md, with its `## Verification` section, and the `pipeline:` version in PLAN.md's header: the release that
-  built the feature. A plan written before versioning has none; write `unstamped`
+  built the feature. A plan written before versioning has none; write `unstamped`. A quick fix has no PLAN.md:
+  take the version from SPEC.md
 - Earlier features' `RETRO.md` (in their `{{feature-docs}}`) — for the comparison and for repeats
 - What the feature cost: run `pipeline-cost {feature-name} --markdown`, on its own. It ships with this
   plugin and reads Claude Code's logs on this machine. If the branch is not `{prefix}{feature-name}`,

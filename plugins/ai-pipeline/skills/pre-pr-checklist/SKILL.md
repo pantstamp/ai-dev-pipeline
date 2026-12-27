@@ -49,7 +49,8 @@ step of `{{pre-flight}}`, in its order, with what the step does in plain words:
 | 5 | Rule review | Changes that break written rules the tools cannot check |
 | 6… | {one per step of `{{pre-flight}}`} | {what it does} |
 
-If `{{rule-review}}` is `none`, or there is no SPEC.md or PLAN.md, say so on that check's line.
+If `{{rule-review}}` is `none`, or there is no SPEC.md or PLAN.md, say so on that check's line. A quick fix
+(`path: quick fix` in the header of SPEC.md) has no PLAN.md on purpose: write "not applicable, quick fix".
 
 **Permission rules.** Look in the project's `.claude/settings.json` and
 `.claude/settings.local.json` for these two under `permissions.allow`, the second with this
@@ -101,7 +102,8 @@ Limits on fixes (skip a tool whose value is `none`; it cannot fail):
 
 When the user reports a manual check (on a device, emulator or preview), record it in the next
 commit as a `Verified-manually:` trailer, as the developer skill does. The gate reads those
-from git. If `{{pipeline-files}}` is `private`, add it to PLAN.md under `## Manual checks` instead.
+from git. If `{{pipeline-files}}` is `private`, add it to PLAN.md under `## Manual checks` instead, or to
+SPEC.md for a quick fix.
 
 ### 5. Re-run
 
