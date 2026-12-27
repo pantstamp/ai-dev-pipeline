@@ -5,7 +5,7 @@ separate clone at `{{WORKTREE}}`. Its remote `origin` is reachable, and its loca
 not be up to date with it. Your working directory holds only this project's `CLAUDE.md`,
 `.claude/pipeline.md` and Gradle wrapper. Adjust your instructions as follows:
 
-- Run every git command in the clone: `git -C {{WORKTREE}} …`.
+- Run `pre-pr-facts` on the clone: put `-C {{WORKTREE}}` right after its name.
 - Read the PLAN, SPEC and source files from `{{WORKTREE}}`, not from your working directory.
 - Use `CLAUDE.md` and `.claude/pipeline.md` from your working directory.
 - Do not read `docs/features/movie-search/RETRO.md`, or any commit that is not an ancestor of the
@@ -14,6 +14,5 @@ not be up to date with it. Your working directory holds only this project's `CLA
   `-p {{WORKTREE}}` right after `./gradlew`, and pipe it through `tail -n 60`.
 
 This session cannot ask for permission, so some command forms are refused outright:
-- `cd` into the clone. Use `git -C` and `./gradlew -p` instead.
+- `cd` into the clone. Use `pre-pr-facts -C` and `./gradlew -p` instead.
 - Command substitution `$(…)`, shell variables, and running the clone's own `gradlew`.
-  Run each git command on its own, then use the hash it prints.

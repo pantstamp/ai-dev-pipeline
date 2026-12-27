@@ -305,11 +305,37 @@ pre-flight command mirroring CI so you do not push something CI will reject:
 [`.claude/pipeline.md`](../.claude/pipeline.md), the one copy to change when the
 workflow does.)
 
+### You see the list first
+
+Nothing runs until you say so. The skill lists every check, including one line per pre-flight step,
+and you start them all or skip some. A skipped check is named in the result, for example "GO, with
+lint skipped".
+
+### It asks for no permissions, once two rules are in place
+
+The agent runs two commands only: `pre-pr-facts`, a read-only script that ships with the plugin, and
+the pre-flight. Allow both in the project's committed `.claude/settings.json`:
+
+```json
+{
+  "permissions": {
+    "allow": [
+      "Bash(pre-pr-facts *)",
+      "Bash(./gradlew spotlessCheck :test:konsist:test test assembleDebug lint)"
+    ]
+  }
+}
+```
+
+The second is the project's own pre-flight, word for word, so it changes when the pre-flight does.
+If a rule is missing, the skill shows it and offers to add it. Skipping a pre-flight step changes
+the command, so Claude Code may ask once on that run.
+
 ### It runs as an independent agent
 
 The checks run in the **`ai-pipeline:pre-pr-gate` agent**, not in your conversation. That
 conversation just built the feature, and is the one most likely to read the code
-generously. The agent is given the feature name and nothing else, judges the
+generously. The agent is given the feature name and the checks you skipped, nothing else, judges the
 branch only from what is on disk and in git, and is read-only: it reports
 problems and cannot fix its way to GO. Fixes and re-runs happen back in your
 conversation.

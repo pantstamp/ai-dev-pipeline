@@ -111,6 +111,10 @@ pinned to the tag, and enables the plugin:
 }
 ```
 
+The project also adds two permission rules to the same file, so the pre-PR check runs without
+prompts: `Bash(pre-pr-facts *)` and `Bash(<the project's pre-flight, word for word>)` under
+`permissions.allow`. A plugin has no documented way to ship them, and the second differs per project.
+
 The committed file documents the pin, but it does not install anything. In a trusted folder,
 Claude Code may offer to install from it. That path was not tested in step 5 (see below), so
 the commands above are the supported way. `--sparse` keeps the template app out of the clone

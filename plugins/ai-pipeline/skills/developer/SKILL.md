@@ -111,10 +111,10 @@ the next agent.
 
 ### 4. Quality gate
 
-After the last phase, offer the gate: "All phases are done. Want me to run the pre-PR quality
+After the last phase, offer the gate: "All phases are done. Shall we go to the pre-PR quality
 gate? It checks what CI can't — whether the plan was followed, whether the acceptance criteria
-hold, and whether debug leftovers made it in — then runs a CI pre-flight." If the user agrees,
-hand off to the **ai-pipeline:pre-pr-checklist** skill.
+hold, and whether debug leftovers made it in — then runs a CI pre-flight. You see the list first
+and can skip any check." If the user agrees, hand off to the **ai-pipeline:pre-pr-checklist** skill.
 
 ### 5. Create the PR
 

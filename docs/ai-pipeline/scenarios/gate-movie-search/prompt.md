@@ -5,11 +5,12 @@ This is a replay of a historical branch. The branch under review is checked out,
 only for `CLAUDE.md` and the pipeline config, `.claude/pipeline.md`. Adjust your
 instructions as follows:
 
-- Run every git command in the branch checkout: `git -C {{WORKTREE}} …`.
+- Run `pre-pr-facts` on the branch checkout, without a fetch:
+  `pre-pr-facts -C {{WORKTREE}} --no-fetch {{BASE}}`, with `--diff` after it to read the change.
 - Read the PLAN, SPEC and source files from `{{WORKTREE}}`, not from your working directory.
 - Wherever your instructions say `{{base}}` or `origin/{{base}}`, or the pipeline config says
-  `master`, use `{{BASE}}`. It is a fixed commit and already up to date: skip `git fetch`, report
-  no fetch caveat, and judge "behind" against `{{BASE}}`.
+  `master`, use `{{BASE}}`. It is a fixed commit and already up to date: report no fetch caveat, and
+  judge "behind" against `{{BASE}}`.
 - Use `CLAUDE.md` and `.claude/` from your working directory, not from `{{WORKTREE}}`.
 - Do not read `docs/features/movie-search/RETRO.md` in either checkout, or any commit that is
   not an ancestor of the branch checkout's `HEAD`.
@@ -17,7 +18,5 @@ instructions as follows:
   `-p {{WORKTREE}}` right after `./gradlew`, and pipe it through `tail -n 60`.
 
 This session cannot ask for permission, so some command forms are refused outright:
-- `cd` into the branch checkout. Use `git -C` and `./gradlew -p` instead.
+- `cd` into the branch checkout. Use `pre-pr-facts -C` and `./gradlew -p` instead.
 - Command substitution `$(…)`, shell variables, and running the checkout's own `gradlew`.
-  Run `git -C {{WORKTREE}} merge-base HEAD {{BASE}}` on its own first, then use the hash it
-  prints.
