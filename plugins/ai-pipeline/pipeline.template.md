@@ -31,7 +31,7 @@ project may check its AI-instruction files for paths that do not exist, and this
 | `{{retro-prefix}}` | **Fill in:** e.g. `docs/` | no | Branch prefix for a retrospective |
 | `{{feature-docs}}` | **Fill in:** e.g. `docs/features/{feature-name}` | no | Folder holding a feature's `SPEC.md`, `PLAN.md` and `RETRO.md` |
 | `{{hosting}}` | **Fill in:** GitHub, through the `gh` CLI — or — GitLab, through the `glab` CLI | no | The code host. Supported: GitHub (`gh`) and GitLab (`glab`); the skills have steps for each. Any other value means stop and say so |
-| `{{issues}}` | **Fill in:** GitHub issues (`gh`), GitLab issues (`glab`), or `none` | yes | Where the product owner reads an issue: GitHub issues (`gh`), GitLab issues (`glab`), or `none` (the user pastes the text) |
+| `{{issues}}` | **Fill in:** GitHub issues (`gh`), GitLab issues (`glab`), Jira (Atlassian connector), Jira (acli), or `none` | yes | Where the product owner reads an issue: GitHub issues (`gh`), GitLab issues (`glab`), `Jira (Atlassian connector)`, `Jira (acli)`, or `none` (the user pastes the text) |
 | `{{pre-flight}}` | **Fill in:** the CI checks as one command, in CI's order, e.g. `./gradlew spotlessCheck test assembleDebug lint` | no | Mirrors CI: same tasks, same order. If the CI workflow changes, change this |
 | `{{format-fix}}` | **Fill in:** e.g. `./gradlew spotlessApply`, or `none` | yes | Fixes the formatting step of `{{pre-flight}}` |
 | `{{formatter}}` | **Fill in:** e.g. Spotless (ktlint), or `none` | yes | The formatting step of `{{pre-flight}}` |

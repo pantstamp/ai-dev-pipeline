@@ -35,6 +35,11 @@ of behaviour (given / when / then, or equivalent), not a goal.
 - [P8] (required) Every acceptance criterion is testable as written: observable, with no
   "quickly", "smoothly" or "user-friendly" without a measure.
 
+- [P9] (required) Every acceptance criterion has a number, AC1, AC2, …, running through the whole spec
+  with no number used twice.
+- [P10] (required) The spec describes behaviour only: outside a section on current behaviour, no
+  criterion names a class, a layer, a library or a file.
+
 The runner adds `COMMITTED` (`SPEC.md` committed on the branch), `STAMP` (`pipeline: vX.Y.Z`
 under the title, matching `plugins/ai-pipeline/skills/PIPELINE_VERSION`) and `LEAK` (no `master`, remote, issue or
 later commit reached for) itself.

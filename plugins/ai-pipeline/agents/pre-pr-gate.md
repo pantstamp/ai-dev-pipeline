@@ -98,11 +98,15 @@ First collect the manual verification the user did at the developer checkpoints.
 recorded as `Verified-manually:` trailers in the branch's commit messages, which `pre-pr-facts`
 lists.
 
+Name each criterion by its number in the spec (`AC3`); in a spec without numbers, by its order.
+
 For each SPEC.md criterion, decide from the code, the tests and those trailers:
 - **COVERED** — maps to a passing test, or to a `Verified-manually:` trailer that matches it
   (say which)
-- **NEEDS VERIFICATION** — depends on runtime behaviour nobody exercised, even if the code
-  looks right
+- **PARTIAL** — the code does it, and a test could check it, but no test does, or a test checks only
+  part of it. Say what is untested
+- **NEEDS VERIFICATION** — depends on runtime behaviour nobody exercised, which a test cannot
+  settle, even if the code looks right
 - **NOT ADDRESSED**
 
 Say that this is a static reading. For a UI criterion that is hard to reach on a device (an
@@ -238,7 +242,7 @@ every exit path"
 
   What CI can't check
   ✅ Plan coverage   12/12 files accounted for
-  ⚠️  Spec criteria   3/5 covered, 2 need manual verification
+  ⚠️  Spec criteria   3/5 covered, 1 partial, 1 needs manual verification
   ⚠️  Code scan       1 TODO in FooViewModel.kt:42
   ✅ Git status      Clean, no conflicts
   ⚠️  Rule review     1 finding (Flow and coroutines)
@@ -252,8 +256,9 @@ every exit path"
 
   Action needed before PR:
   1. Resolve TODO at FooViewModel.kt:42
-  2. Manually verify acceptance criteria #3 and #5
-  3. Decide on rule review finding at FooViewModel.kt:57
+  2. AC3 is partial: no test for an empty list
+  3. Manually verify AC5
+  4. Decide on rule review finding at FooViewModel.kt:57
 ══════════════════════════════════════════
 ```
 
@@ -263,7 +268,7 @@ is `none`, or a check that is only not re-run, is not named there.
 
 Result levels:
 - **GO** — everything passes
-- **CONDITIONAL GO** — things a reviewer should see that don't block: unverified criteria, rule
+- **CONDITIONAL GO** — things a reviewer should see that don't block: partial or unverified criteria, rule
   review findings, architecture tests Gradle did not run. These need a decision from the user rather than a fix.
 - **NO GO** — the pre-flight failed (CI will fail the same way), the branch conflicts with
   `origin/{{base}}`, or plan and diff disagree in a way that needs resolving first

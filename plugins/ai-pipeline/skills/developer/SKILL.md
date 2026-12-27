@@ -89,14 +89,15 @@ pre-PR gate checks the code against it.
 sweeps in scratch files and IDE state. Ask about anything unexpected.
 
 Record every manual check the user reported for this phase (on a device, emulator or preview)
-as a `Verified-manually:` trailer, one per check, naming what was checked and where. The pre-PR
+as a `Verified-manually:` trailer, one per check, naming what was checked and where,
+and the criterion it proves (`AC7`) when there is one. The pre-PR
 gate reads these from git to count a criterion as covered; it never sees this conversation.
 
 ```bash
 git status --short
 git add {files from this phase}
 git commit -m "{type}({feature-name}): {phase title from the plan}" \
-  -m "Verified-manually: {what was checked} ({device, emulator or preview})"
+  -m "Verified-manually: {AC7: }{what was checked} ({device, emulator or preview})"
 ```
 
 Per-phase commits give each checkpoint a rollback point, let a resumed session see progress in
@@ -130,7 +131,7 @@ structure of the description, not a fixed list of layers.
 git push -u origin {prefix}{feature-name}
 gh pr create --base {{base}} --title "{type}: {title}" --body "$(cat <<'EOF'
 ## Summary
-{What this PR does and why. For a fix, the root cause. "Fixes #{issue}" if there is one.}
+{What this PR does and why. For a fix, the root cause. "Fixes #{issue}" if there is one; for a Jira ticket, its key.}
 
 ## Changes
 ### {Phase 1 title}
@@ -148,7 +149,7 @@ gh pr create --base {{base}} --title "{type}: {title}" --body "$(cat <<'EOF'
 ## Checklist
 - [ ] Code review
 - [ ] Manual testing on device
-- {anything the gate marked NEEDS VERIFICATION}
+- {anything the gate marked NEEDS VERIFICATION or PARTIAL}
 EOF
 )"
 ```

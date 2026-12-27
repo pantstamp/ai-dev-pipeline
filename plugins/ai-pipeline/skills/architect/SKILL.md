@@ -222,6 +222,8 @@ Spend the effort on what the build can't check:
   the tests; "the states that matter" is how the missing ones get skipped.
 - **Does anything two screens use stay in one screen's package?** It belongs in a shared
   package.
+- **Is every criterion of the spec in some phase's `Covers:` line**, with a test or a manual check for
+  it? A criterion no phase covers will not be built.
 - **Does the detail still match the agreed diagrams and decisions?** If writing it changed the
   design, say so — the user agreed to the shape, not to a silent change of it.
 

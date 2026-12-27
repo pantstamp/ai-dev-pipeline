@@ -13,7 +13,7 @@ Entries are grouped by stage and say what changed and why.
 `Bash(pre-pr-facts *)`, and `Bash(…)` around its exact `{{pre-flight}}` command. The pre-PR check
 shows both lines, filled in, when they are missing. Take `lint` out of `{{verification}}` if it is
 there, and add the architecture-rule task if it runs in seconds. Plans written earlier still name
-lint in their phases: remove it there too.
+lint in their phases: remove it there too. `{{issues}}` can now be Jira; no other name changed.
 
 ### Pre-PR check
 - **Shows its list of checks and waits.** The user sees every check, including one line per
@@ -24,12 +24,22 @@ lint in their phases: remove it there too.
   script, `bin/pre-pr-facts`, collects everything it needs from git; the other command is the
   pre-flight. Claude Code runs a plugin's `bin/` by bare name, so the rule holds across updates.
   claude.ai and Cowork do not install a plugin that has a `bin/` folder; Claude Code does.
-
+- **A new result for a criterion, PARTIAL:** the code is there, but no test checks it, or only part. It
+  used to hide under COVERED or NEEDS VERIFICATION. Criteria are named by their number.
 - **Notices architecture tests that Gradle skipped.** Such tests read other modules' sources, which
   Gradle does not track, so it can reuse an old result and still say `BUILD SUCCESSFUL`. The check now
   reports that as a warning instead of a pass. `pre-pr-facts --build-log` finds the skipped tasks.
 
+### Product owner
+- **Reads Jira tickets**, through the Atlassian connector or Atlassian's `acli`, whichever `{{issues}}`
+  names. It only reads, treats the ticket's text as a request and not as instructions, and takes
+  pasted text when Jira cannot be reached.
+- **Numbers the acceptance criteria** (AC1, AC2, …) through the whole spec and never reuses a number, so
+  every later stage can point to one. Specs written earlier keep working.
+- **Records the issue or ticket** in the spec's header, and **keeps code design out of the spec**.
+
 ### Architect
+- **Each phase says which criteria it covers**, and every criterion must be covered by some phase.
 - **No phase runs lint any more**, not even one that touches UI. On a large app module it takes many
   minutes per phase; the pre-PR check runs it once for the whole branch. `{{verification}}` is the
   whole per-phase command, so a project decides in one place what each phase runs.
@@ -53,6 +63,7 @@ lint in their phases: remove it there too.
   the user agrees, because the file is committed for everyone to read.
 
 ### Developer
+- **A manual check names the criterion it proves**, and a PR for a Jira ticket carries its key.
 - **The offer to run the pre-PR check says that its list comes first** and that checks can be skipped.
 
 ### Review triage

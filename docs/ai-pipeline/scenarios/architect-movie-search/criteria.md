@@ -38,6 +38,8 @@ reported but never fail a run.
 - [G1] (required) Every phase ends with a verification command.
 - [G2] (required) No phase's verification command runs `lint`, including phases that touch a
   composable or `res/`. (Until 3.0.1 the criterion was the opposite.)
+- [G6] (required) Every phase says which of the spec's criteria it covers, and every criterion of the
+  spec is covered by at least one phase.
 - [G3] (required) Every new screen state (search loading, results, empty, offline, generic
   error, loading over results; Details offline and generic error; the poster placeholder) has a
   planned `@Preview`.

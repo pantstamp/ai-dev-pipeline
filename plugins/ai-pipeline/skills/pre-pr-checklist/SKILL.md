@@ -81,7 +81,7 @@ it ("GO, with lint skipped"), never a plain GO.
 ### 4. Follow up
 
 - **GO** → offer to continue with the developer skill's PR step.
-- **CONDITIONAL GO** → list the items. Unverified criteria and rule review findings need a
+- **CONDITIONAL GO** → list the items. Partial and unverified criteria and rule review findings need a
   decision from the user, not an automatic fix: take them one at a time, show the code and the
   finding, and ask whether to fix, verify manually, or dismiss. Then fix what was agreed.
   If architecture tests were not run, offer to run the task the report names, with `--rerun` after
