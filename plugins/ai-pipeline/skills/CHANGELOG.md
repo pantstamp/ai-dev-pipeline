@@ -86,6 +86,17 @@ yours, or `none`. **Add the new name `{{good-examples}}`**: features worth copyi
   one normal PR at a time. The pre-PR check judges only that PR's files and criteria, and
   checks in the finished code that the PR really is safe to merge alone.
 
+### Quick fix (new)
+- **`/ai-pipeline:quick-fix` is a short path for a small change**: a spec of about ten lines, the change with its
+  test, one commit, the pre-PR check. A two-line fix used to need every stage, or none of them. The user
+  approves the spec, the change and the list of checks.
+- **It stops when the change is not small** (a real design choice, a new screen, a database migration, a new
+  library, more than three criteria) and suggests the full path, which goes on from the same branch and spec.
+- **It is a skill of its own**, so the product owner and the architect are unchanged. The later stages learned one
+  thing: a SPEC.md marked `path: quick fix` has no PLAN.md on purpose. The pre-PR check says so, the PR links
+  only the spec, the retrospective reads the version from it, and the cost report shows it as its own stage. In
+  private mode its manual checks are kept in SPEC.md.
+
 ### Cost report (new)
 - **`/ai-pipeline:cost-report` shows what a feature cost**, per stage: estimated dollars, active time
   and tokens. The script behind it, `bin/pipeline-cost`, reads Claude Code's logs on this machine,

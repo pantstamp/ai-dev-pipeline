@@ -29,8 +29,8 @@ import urllib.request
 from pathlib import Path
 
 PRICES = json.loads((Path(__file__).resolve().parent.parent / "prices.json").read_text())
-STAGES = {"product-owner": "Spec", "architect": "Plan", "developer": "Build", "pre-pr-checklist": "Pre-PR check",
-          "review-triage": "Review", "retrospective": "Retrospective"}
+STAGES = {"product-owner": "Spec", "architect": "Plan", "developer": "Build", "quick-fix": "Quick fix",
+          "pre-pr-checklist": "Pre-PR check", "review-triage": "Review", "retrospective": "Retrospective"}
 # The pipeline's own agents belong to a stage whatever the session was labelled at that moment.
 AGENTS = {"plan-verifier": "architect", "phase-implementer": "developer", "pre-pr-gate": "pre-pr-checklist"}
 OTHER = "Outside a stage"

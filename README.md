@@ -24,7 +24,11 @@ Created and maintained by [Pantelis Stampoulis](https://www.linkedin.com/in/pant
 | 5. Review | `@claude-review`, then `/ai-pipeline:review-triage` | PR comments → fixes | Which findings to act on |
 | 6. Learn | `/ai-pipeline:retrospective` | `RETRO.md` + rule changes | Which lessons to keep |
 
-Two stages hand bounded work to an agent: the developer implements each phase through
+For a small change, `/ai-pipeline:quick-fix` replaces stages 1 to 3: a ten-line spec, the change with its test,
+then the gate.
+
+Three stages hand bounded work to an agent: the architect has its plan checked by the read-only
+`ai-pipeline:plan-verifier`, the developer implements each phase through
 `ai-pipeline:phase-implementer`, and the gate runs as the read-only `ai-pipeline:pre-pr-gate`.
 Each project describes itself (build commands, rules, issue tracker) in `.claude/pipeline.md`, so the
 skills carry no project's names. [`docs/AI_WORKFLOW.md`](docs/AI_WORKFLOW.md) is the step-by-step
