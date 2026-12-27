@@ -78,6 +78,7 @@ yours, or `none`. **Add the new name `{{good-examples}}`**: features worth copyi
 - **`/ai-pipeline:pr-planner` suggests one PR or several**, after the plan is verified. Each PR is one or more
   whole phases, can be merged alone and leaves the app working. The split is a table in `PLAN.md`, which stays
   one file. `{{pr-size}}` is the size above which it suggests a split; the user decides.
+- **Skipping it on a large plan gets one reminder**, from the developer, before phase 1.
 - **It creates one Jira subtask per PR**, only after the user approved the exact text. It looks for existing
   ones first, and checks the first one it created before it makes the others.
 - **The stages work on one PR at a time.** The developer builds one PR's phases and can start the next while the

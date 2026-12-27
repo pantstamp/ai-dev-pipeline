@@ -246,6 +246,9 @@ Claude estimates how many lines each phase will change and suggests one PR or se
 `{{pr-size}}` it suggests a split, where each PR can be merged alone and leaves the app working. You agree or
 change it. The plan stays one file; a table in it says which phases belong to which PR.
 
+You can skip this stage: the plan is then one PR. If the plan is large, the developer stage asks once before
+phase 1 whether you want to split it.
+
 If the ticket is in Jira, it offers one subtask per PR and shows you the exact text first. Nothing is
 created without your yes.
 

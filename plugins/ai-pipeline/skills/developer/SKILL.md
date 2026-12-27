@@ -54,6 +54,13 @@ verification was skipped or not run, say so once before phase 1: the plan is bui
 so its mistakes will be too. Offer to have the `ai-pipeline:architect` skill verify it now, or to go on. It
 is the user's choice, and not asked again for later phases or when resuming.
 
+**Was the size looked at?** Only before phase 1, and only when `## Pull requests` is missing or holds no row: judge
+roughly from the plan's code blocks, tests and file lists how many lines will change. If it is clearly more
+than `{{pr-size}}`, say so once, with the estimate, and offer the `ai-pipeline:pr-planner` skill: "This plan looks
+like about {n} lines. Do you want to split it into PRs first?" On a no, build it as one PR and do not bring
+it up again. If it is not clearly more, say nothing. When the plan was not verified either, ask both in one
+message.
+
 **Which PR?** If the plan has a `## Pull requests` section with more than one row, this skill builds **one
 PR at a time**: only its phases, on its branch. Without the section, or with one row, the whole plan is one PR
 and the rest of this step does not apply.
