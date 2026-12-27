@@ -84,6 +84,9 @@ git commit -m "{type}({feature-name}): address review feedback on PR #{n}"
 git push
 ```
 
+If the plan lists several PRs and a branch that follows this one already exists on this machine, say that it now
+lacks these fixes, and offer to merge this branch into it.
+
 ### 4. Reply, one approved text at a time
 
 **Nothing is posted until the user has seen that exact text and approved it.** An approval covers one

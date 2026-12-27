@@ -23,6 +23,7 @@ before you do.
 |---|---|---|---|
 | 1. Spec | `/ai-pipeline:product-owner` | the branch + `SPEC.md` | Are the acceptance criteria right? |
 | 2. Plan | `/ai-pipeline:architect` | `PLAN.md` | The design — you choose it |
+| 2b. Split | `/ai-pipeline:pr-planner` | the PRs, in `PLAN.md` | One PR or several |
 | 3. Build | `/ai-pipeline:developer` | a commit per phase, then the PR | After **every phase** |
 | 4. Gate | `/ai-pipeline:pre-pr-checklist` | GO / NO GO | Ship it or fix it |
 | 5. Review | `@claude-review`, then `/ai-pipeline:review-triage` | PR comments → fixes | Which findings to act on |
@@ -230,6 +231,41 @@ is now yours.
 
 The plan must be self-contained. Stage 3 implements every phase in a fresh agent
 that reads only the plan, so a gap in it shows up as soon as that phase starts.
+
+---
+
+## Stage 2b — One PR or several?
+
+```
+/ai-pipeline:pr-planner
+
+Plan the PRs for user-profiles.
+```
+
+Claude estimates how many lines each phase will change and suggests one PR or several. Above the size in
+`{{pr-size}}` it suggests a split, where each PR can be merged alone and leaves the app working. You agree or
+change it. The plan stays one file; a table in it says which phases belong to which PR.
+
+You can skip this stage: the plan is then one PR. If the plan is large, the developer stage asks once before
+phase 1 whether you want to split it.
+
+If the ticket is in Jira, it offers one subtask per PR and shows you the exact text first. Nothing is
+created without your yes.
+
+**You do not wait for reviews.** While PR 1 is in review, the developer stage can already build PR 2 on top of
+it, on your machine. When PR 1 is merged, it brings your branch up to date and opens PR 2 against `master`:
+
+```
+PR 1 in review ──────────── merged
+       └─ build PR 2 locally ──┴─ update ─ open PR 2
+```
+
+**The split is your decision.** Two questions are enough: if only this PR were released tomorrow, would users notice
+anything odd? Would a reviewer understand it without the next one? The plan notes why each PR is safe to
+merge alone, and the pre-PR check looks in the finished code whether that is still true.
+
+Your team sees one ordinary PR at a time. Work one PR ahead at most. PRs that do not depend on each other can be
+open at the same time.
 
 ---
 

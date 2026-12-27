@@ -24,7 +24,8 @@ guess it.
 ## Inputs
 
 - **Feature name** — locates `{{feature-docs}}/`
-- **PR number**
+- **PR number** — or numbers, when the plan's `## Pull requests` lists several: one retrospective for the
+  feature, after the last one is merged
 
 If not given, infer from the branch or ask.
 

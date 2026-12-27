@@ -1,6 +1,6 @@
 # AI-Assisted Android Development — Skills
 
-Seven skills, six for the pipeline's stages and one for its cost, shipped as the `ai-pipeline` plugin, so each is invoked as
+Eight skills, seven for the pipeline's stages and one for its cost, shipped as the `ai-pipeline` plugin, so each is invoked as
 `/ai-pipeline:<skill>`. **The step-by-step guide is
 [`docs/AI_WORKFLOW.md`](../../../docs/AI_WORKFLOW.md)** — what to type at each stage, what to check
 before moving on, and where the human checkpoints are. It is kept in one place on purpose so
@@ -10,6 +10,7 @@ two copies cannot drift.
 |---|---|---|
 | 1. Spec | `/ai-pipeline:product-owner` | the branch + `SPEC.md` (committed) |
 | 2. Plan | `/ai-pipeline:architect` | `PLAN.md` (committed) |
+| 2b. Split | `/ai-pipeline:pr-planner` | one PR or several, in `PLAN.md`; Jira subtasks after a yes |
 | 3. Build | `/ai-pipeline:developer` | one commit per approved phase, then the PR |
 | 4. Gate | `/ai-pipeline:pre-pr-checklist` | GO / CONDITIONAL GO / NO GO |
 | 5. Review | comment `@claude-review` on the PR, then `/ai-pipeline:review-triage` | review fixes + thread replies |

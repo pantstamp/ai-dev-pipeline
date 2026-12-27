@@ -28,7 +28,10 @@ guess it.
 ## Inputs
 
 - **Feature name** — locates `{{feature-docs}}/`. If not given, infer it from the
-  branch name (`{{feat-prefix}}user-profiles` → `user-profiles`) and confirm.
+  branch name (`{{feat-prefix}}user-profiles` → `user-profiles`; anything after `--` names one of
+  several PRs) and confirm.
+- **PR** — only when PLAN.md has a `## Pull requests` section with more than one row: the row whose branch
+  this is. If that PR follows one that is not merged yet, compare with that PR's branch.
 
 ## Workflow
 
@@ -39,7 +42,7 @@ step of `{{pre-flight}}`, in its order, with what the step does in plain words:
 
 | # | Check | What it looks for |
 |---|---|---|
-| 1 | Plan coverage | Planned files that are missing, and changed files nobody planned |
+| 1 | Plan coverage | Planned files that are missing, and changed files nobody planned {; for one of several PRs: whether it is really safe to merge alone} |
 | 2 | Acceptance criteria | A test or a manual check behind each one |
 | 3 | Leftovers | TODOs, debug output, commented-out code |
 | 4 | Git state | Untracked files, conflicts, how far behind `{{base}}` the branch is |
@@ -70,7 +73,8 @@ command, so say that Claude Code may ask for permission once.
 ### 2. Run the gate
 
 Spawn the `ai-pipeline:pre-pr-gate` agent in the foreground and wait for its report. Give it the feature
-name and, if the user skipped any, `Checks to skip:` with their names — nothing else: no summary of
+name, the `PR:` number and `Compare with:` branch when they apply, and, if the user skipped any,
+`Checks to skip:` with their names — nothing else: no summary of
 the work, no reason for a skip, no list of what you expect it to find. Its independence is the point.
 
 ### 3. Show the report
@@ -82,7 +86,7 @@ it ("GO, with lint skipped"), never a plain GO.
 ### 4. Follow up
 
 - **GO** → offer to continue with the developer skill's PR step.
-- **CONDITIONAL GO** → list the items. Partial and unverified criteria and rule review findings need a
+- **CONDITIONAL GO** → list the items. A PR that is not safe to merge alone, partial and unverified criteria and rule review findings need a
   decision from the user, not an automatic fix: take them one at a time, show the code and the
   finding, and ask whether to fix, verify manually, or dismiss. Then fix what was agreed.
   If architecture tests were not run, offer to run the task the report names, with `--rerun` after

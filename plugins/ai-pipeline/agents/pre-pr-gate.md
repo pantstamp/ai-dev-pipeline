@@ -45,6 +45,12 @@ it, and say in the report that it was skipped.
 ## Inputs
 
 - **Feature name** — locates `{{feature-docs}}/PLAN.md` and `SPEC.md`.
+- **PR** (optional) — the number of one row in the plan's `## Pull requests`, when the feature has several.
+  Then only that row's phases and criteria are this change's: a file or a criterion of another PR is
+  neither missing nor covered here.
+- **Compare with** (optional) — a branch to use instead of `origin/{{base}}`, for work that sits on a PR still
+  in review. Run `pre-pr-facts --no-fetch {branch}` then, and say at the top of the report that the
+  check has to be repeated once that PR is merged.
 - **Checks to run** (optional) — on a re-run the caller may name only the checks that failed.
   Run those, and mark the others `⏭️ not re-run`.
 - **Checks to skip** (optional) — the ones the user switched off, by name: any of Checks 1–5, or
@@ -80,14 +86,26 @@ Untracked files are not in the diff: `Read` them.
 If there is no PLAN.md, report **"Not applicable: no PLAN.md"** and go on. Use no stand-in: another
 document in the feature folder is not the agreed plan, however much it looks like one.
 
-From PLAN.md, collect every path under "Files to create" and "Files to modify". Verify:
+From PLAN.md, collect every path under "Files to create" and "Files to modify", of this PR's phases if one was
+named. Verify:
 - every file to create exists
 - every file to modify appears in the change set
-- nothing changed that the plan never mentions
+- nothing changed that the plan never mentions, and nothing that belongs to another PR's phases
 
 Files under `{{feature-docs}}/` are expected. Any other unplanned file is not
 necessarily wrong, but it is where the implementation drifted from what was agreed — flag it
 with the reason if one is known.
+
+**Safe to merge alone** — only if a PR was named. Below the table in `## Pull requests` the plan says why this PR can
+be merged without the later ones, such as "nothing leads to this screen yet" or "behind a flag that is
+off". That was written before the code. Check it against the finished code: search for what reaches the new
+parts (navigation, a menu, a call, a DI binding that replaces another), and read the flag's default.
+- **It holds** — say in one line what you checked
+- **It does not** — name the way in, with file and line, and what a user would see if only this PR were
+  released. This makes the result at least **CONDITIONAL GO**
+- **No reason is given** — say so, and say what you found yourself
+
+For the last PR, check the opposite: the feature can now be reached.
 
 ### Check 2: Acceptance criteria
 
@@ -99,6 +117,9 @@ recorded as `Verified-manually:` trailers in the branch's commit messages, which
 lists. If `{{pipeline-files}}` is `private`, it is in PLAN.md under `## Manual checks` instead.
 
 Name each criterion by its number in the spec (`AC3`); in a spec without numbers, by its order.
+
+If a PR was named, judge the criteria it completes. List the others in one line, with the PR that completes
+them, and do not count them.
 
 For each SPEC.md criterion, decide from the code, the tests and those trailers:
 - **COVERED** — maps to a passing test, or to a `Verified-manually:` trailer that matches it
@@ -268,7 +289,7 @@ is `none`, or a check that is only not re-run, is not named there.
 
 Result levels:
 - **GO** — everything passes
-- **CONDITIONAL GO** — things a reviewer should see that don't block: partial or unverified criteria, rule
+- **CONDITIONAL GO** — things a reviewer should see that don't block: a PR that is not safe to merge alone, partial or unverified criteria, rule
   review findings, architecture tests Gradle did not run. These need a decision from the user rather than a fix.
 - **NO GO** — the pre-flight failed (CI will fail the same way), the branch conflicts with
   `origin/{{base}}`, or plan and diff disagree in a way that needs resolving first

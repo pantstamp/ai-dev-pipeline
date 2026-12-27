@@ -54,6 +54,35 @@ verification was skipped or not run, say so once before phase 1: the plan is bui
 so its mistakes will be too. Offer to have the `ai-pipeline:architect` skill verify it now, or to go on. It
 is the user's choice, and not asked again for later phases or when resuming.
 
+**Was the size looked at?** Only before phase 1, and only when `## Pull requests` is missing or holds no row: judge
+roughly from the plan's code blocks, tests and file lists how many lines will change. If it is clearly more
+than `{{pr-size}}`, say so once, with the estimate, and offer the `ai-pipeline:pr-planner` skill: "This plan looks
+like about {n} lines. Do you want to split it into PRs first?" On a no, build it as one PR and do not bring
+it up again. If it is not clearly more, say nothing. When the plan was not verified either, ask both in one
+message.
+
+**Which PR?** If the plan has a `## Pull requests` section with more than one row, this skill builds **one
+PR at a time**: only its phases, on its branch. Without the section, or with one row, the whole plan is one PR
+and the rest of this step does not apply.
+
+Find where things stand: which of the listed branches exist, and which are merged.
+- **On GitHub**: `gh pr list --head {branch} --state all --json number,state`
+- **On GitLab**: `glab mr list --source-branch {branch} --all`
+
+Then say which PR is next, and start its branch:
+
+| The PR… | Start its branch from |
+|---|---|
+| is the first | It exists: the feature's branch |
+| is independent | `origin/{{base}}`, freshly fetched. If the plan is committed but not in the base yet, start from the commit that holds the plan |
+| follows a PR that is merged | `origin/{{base}}`, freshly fetched |
+| follows a PR still in review | That PR's branch, **on this machine only** |
+
+**Working ahead of a review.** In the last case the user need not wait: build and commit the phases as usual,
+but do not push the branch and do not open its PR until the one before it is merged. The team then sees
+one PR at a time, each against `{{base}}`. **One PR ahead at most**: if the PR this one follows is itself
+waiting for another, or it follows two PRs that are both unmerged, stop and say so.
+
 ### 2. For each phase
 
 Each phase is implemented by the **`ai-pipeline:phase-implementer` agent** (Sonnet), not in this
@@ -126,12 +155,29 @@ the next agent.
 
 ### 4. Quality gate
 
-After the last phase, offer the gate: "All phases are done. Shall we go to the pre-PR quality
+After the last phase of this PR, offer the gate: "All phases are done. Shall we go to the pre-PR quality
 gate? It checks what CI can't — whether the plan was followed, whether the acceptance criteria
 hold, and whether debug leftovers made it in — then runs a CI pre-flight. You see the list first
 and can skip any check." If the user agrees, hand off to the **ai-pipeline:pre-pr-checklist** skill.
 
 ### 5. Create the PR
+
+**When this PR follows another one**, bring its branch up to date first. The PR before it must be merged; if
+it is not, stop here: the work is done and waits.
+
+```bash
+git fetch origin {{base}}
+git fetch origin {the branch it follows}   # may be gone after the merge; then use the local one
+git merge {origin/ or local: the one with the review's last commits}
+git merge origin/{{base}}
+git diff --stat origin/{{base}}...HEAD   # must show this PR's own files only
+```
+
+Merge, never rebase: nothing needs a force-push, and a squash merge of the earlier PR works too as long
+as its last commits are in this branch first. **On a conflict**, show it and what each side intended, and
+let the user decide; do not resolve it silently. If the last command lists files of the earlier PR, stop and
+say so: the reviewers would see that work again. After the merge, run the gate below, or its pre-flight,
+again: the code around this PR has changed.
 
 - **If the gate was skipped**, run its Part 2 pre-flight command (`{{pre-flight}}`) first. It mirrors CI; skipping the gate should not mean pushing a branch CI rejects.
 - **Always**, unless `{{format-fix}}` is `none`, run it and commit any files it reformatted.
@@ -189,7 +235,13 @@ glab mr create --source-branch {prefix}{feature-name} --target-branch {{base}} \
 EOF
 ```
 
+If the feature has several PRs, the Summary says which part this is, in plain words ("First of three: … Next: …"),
+and the PR names its own ticket, not only the parent.
+
 Do not merge. Tell the user the PR link, that a review is requested with: {{review}}; and that the **ai-pipeline:review-triage** skill walks through the findings.
+
+**If another PR of the feature is left**, say which, and offer to start it now: from this branch if it follows this
+PR, without pushing it (see step 1), or from the base if it is independent.
 
 ## Key principles
 
