@@ -28,7 +28,8 @@ signatures.
 
 ## Decisions
 The forks agreed with the user, one entry each:
-- **{Decision}** — why. *Rejected:* {alternative} — why not.
+- **{Decision}** — why. *Evidence:* {the rule, the good example with file and line, or the documentation;
+  or "opinion"}. *Rejected:* {alternative} — why not.
 
 The final design only: not the user's first proposal or how the review got here.
 

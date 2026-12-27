@@ -15,7 +15,7 @@ shows both lines, filled in, when they are missing. Take `lint` out of `{{verifi
 there, and add the architecture-rule task if it runs in seconds. Plans written earlier still name
 lint in their phases: remove it there too. `{{issues}}` can now be Jira. **Add the new name `{{pipeline-files}}`**: `committed` keeps everything as it
 was. **Add the new name `{{lessons}}`**: a path such as `docs/features/LESSONS.md`, an existing file of
-yours, or `none`. Without them a stage that needs one stops and says so.
+yours, or `none`. **Add the new name `{{good-examples}}`**: features worth copying, or `none`. Without them a stage that needs one stops and says so.
 
 ### All stages
 - **Private mode**, for someone who uses the pipeline in a project whose team does not. The new required
@@ -50,6 +50,18 @@ yours, or `none`. Without them a stage that needs one stops and says so.
 - **Records the issue or ticket** in the spec's header, and **keeps code design out of the spec**.
 
 ### Architect
+- **Two ways to work, and the user picks.** The full session, which the skill recommends, shows two or
+  three options per decision as diagrams in one shared layout, with the same facts for each and no
+  recommendation. The quick session suggests one design to approve or change; small changes go straight
+  to it. A user who brings a design gets the honest review as before. It used to ask everyone to design
+  from a blank page first.
+- **It saves a design comparison before the user chooses**, an ordinary document they can open, instead of
+  notes kept from them. Asking for private notes can trip Claude's safeguards (`reasoning_extraction`) and
+  stop the session; 3.0.1 has that wording too. It speaks up after the choice only when another
+  option is clearly better: a concrete failure, a rule, or a much higher cost.
+- **Claims need evidence**: a rule or lesson, a good example, or the official documentation. Anything else is
+  marked as opinion. The new `{{good-examples}}` names the code worth copying, and the plan verifier checks
+  the evidence.
 - **An independent agent verifies the plan** before the user reads it: the new
   `ai-pipeline:plan-verifier`. Most real review findings so far were designed into the plan and then built
   faithfully. It checks coverage, facts, claims that something works like the old code, rules and

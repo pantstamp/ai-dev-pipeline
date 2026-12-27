@@ -17,7 +17,7 @@ Created and maintained by [Pantelis Stampoulis](https://www.linkedin.com/in/pant
 | Stage | Skill | Produces | You decide |
 |---|---|---|---|
 | 1. Spec | `/ai-pipeline:product-owner` | the branch + `SPEC.md` | Are the acceptance criteria right? |
-| 2. Plan | `/ai-pipeline:architect` | `PLAN.md` | The design — you propose it first |
+| 2. Plan | `/ai-pipeline:architect` | `PLAN.md` | The design — you choose it |
 | 3. Build | `/ai-pipeline:developer` | a commit per phase, then the PR | After **every phase** |
 | 4. Gate | `/ai-pipeline:pre-pr-checklist` | GO / NO GO | Ship it or fix it |
 | 5. Review | `@claude-review`, then `/ai-pipeline:review-triage` | PR comments → fixes | Which findings to act on |

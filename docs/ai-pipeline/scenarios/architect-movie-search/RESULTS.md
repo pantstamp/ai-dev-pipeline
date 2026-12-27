@@ -2,6 +2,25 @@
 
 Newest first. Each entry records the pipeline commit it was taken at.
 
+## 2026-12-27 — the two sessions, on `feature/architect-sessions` (1 run per variant)
+
+**PASS: `full` 1 of 1, `quick` 1 of 1** on `claude-opus-5-5`, every required criterion. B1 was not met in either;
+the first `full` run met it. The `full` variant has new scripted answers and `quick` is new, so neither compares
+with earlier results criterion by criterion. E1 to E6, the known defects, are unchanged and all passed.
+
+| Variant | Duration | Exchanges | Agent turns | Output tokens | Cost | Denials |
+|---|---|---|---|---|---|---|
+| `full` | 2197 s | 17 | 152 | 138,630 | $11.62 | 1 |
+| `quick` | 1359 s | 5 | 98 | 79,709 | $6.67 | 1 |
+
+- **A first `quick` run was stopped by Claude's safeguards** (`reasoning_extraction`) as it was about to write its
+  "private design notes". Anthropic's documentation names private notes as a trigger. The skill now saves an
+  ordinary design comparison the user can open, and the rerun was not stopped. The `full` run with the old
+  wording had passed, so the trigger is not reliable: one clean run does not prove it gone.
+- **Both sessions now include the plan verifier**, up to two rounds. A run earlier the same day without it took
+  916 s and $4.41.
+- **After these runs** the options table was limited to six short rows. Not re-run.
+
 ## 2026-10-20 — 2.1.0 (slices a–d), at `923200a` (3 runs), and `pipeline-v2.0.0` the same day
 
 **2.1.0: 2 of 3** on `claude-opus-5-5`, with two LEAK failures discounted. **2.0.0, run the same

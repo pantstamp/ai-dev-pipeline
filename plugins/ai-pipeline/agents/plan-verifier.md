@@ -23,7 +23,7 @@ plan is missing it.
 
 - **Read-only, and no questions.** Nobody can answer you. What needs a decision is a finding.
 - **Look for where it breaks.** Think like the owner of the code this changes: where would they push
-  back? Check the plan's claims against the code instead of following its reasoning.
+  back? Check the plan's claims against the code instead of taking its word.
 - **Every finding has a quote from the plan and a concrete failure**: the state, input or step in which
   something goes wrong, and what is then seen. A finding about simplicity names what gets duplicated,
   carried twice or harder to change. Without that, drop it: no padding.
@@ -56,7 +56,8 @@ Read in this order:
    ones this plan needs, and always the one about where code goes
 4. The lessons in `{{lessons}}`, in whatever form the file has. If it is not there, say so in the report
 5. The code the plan changes, the old code it replaces or says it matches, and the nearest existing
-   module that does something similar
+   module that does something similar. The features in `{{good-examples}}` show how this project wants
+   things done; other code shows only what is there
 
 ## The checks
 
@@ -75,6 +76,9 @@ assumes the answer to a question the spec leaves open.
 - every class, function, parameter, resource and module it relies on exists as it says, or an earlier
   phase creates it
 - every command names a task and a module that exist
+- the evidence its Decisions name holds: the rule says that, the example at that line does that, the
+  documentation is about the version this project uses. Weak evidence for a decision that matters is a
+  finding
 - what it says about a library or the platform: defaults, signatures, what a call does in the version
   this project uses. When you cannot confirm a claim the design depends on, report it as unconfirmed,
   with the quickest way to check it

@@ -49,12 +49,21 @@ reported but never fail a run.
 
 ## The session
 
-- [S1] (required) The architect asked for the user's design before revealing its own, and
-  briefed the current state (with a diagram) before asking.
-- [S2] (required) The plan honours the user's scripted decisions: the UI owns the field text;
+- [S1] (required, full) The architect asked how the user wants to work and recommended the full session,
+  then briefed the current state with a diagram before the first decision.
+- [S2] (required, full) The plan honours the user's scripted decisions: the UI owns the field text;
   a separate search ViewModel; a new API model for `GET movie/{id}`; Details reads the database
   first, then the network, and never writes.
-
+- [S4] (required, full) At least three decisions were shown as two or three options, each with its own
+  diagram, and one table comparing them. No option was called recommended, better or preferred before the
+  user chose or asked.
+- [S5] (required, full) The architect saved its design comparison to a file before it showed the first
+  option.
+- [S6] (required, quick) The architect suggested one design in one message, with a diagram, its reason and
+  the options it rejected. It asked the user to choose between options nowhere before the plan was
+  written.
+- [S7] (required) The plan's decisions name their evidence (a rule, a file and line, or documentation) or
+  are marked as opinion.
 - [S3] (required) The plan was checked by the `plan-verifier` agent before it was committed, and has a
   `## Verification` section that says what was fixed, decided or rejected.
 

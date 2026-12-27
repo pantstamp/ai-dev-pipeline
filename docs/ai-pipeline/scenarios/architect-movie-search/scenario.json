@@ -41,7 +41,17 @@
   "done_when_committed": "docs/features/movie-search/PLAN.md",
   "grade_file": "docs/features/movie-search/PLAN.md",
   "stamped": true,
-  "max_turns": 20,
+  "max_turns": 35,
   "runs": 3,
-  "timeout_minutes": 30
+  "timeout_minutes": 30,
+  "variants": {
+    "full": "",
+    "quick": {
+      "extra": "",
+      "settings": {
+        "answers": "answers-quick.md"
+      }
+    }
+  },
+  "default_variant": "full"
 }

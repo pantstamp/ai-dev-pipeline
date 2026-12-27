@@ -22,7 +22,7 @@ before you do.
 | Stage | Skill | Produces | You decide |
 |---|---|---|---|
 | 1. Spec | `/ai-pipeline:product-owner` | the branch + `SPEC.md` | Are the acceptance criteria right? |
-| 2. Plan | `/ai-pipeline:architect` | `PLAN.md` | The design — you propose it first |
+| 2. Plan | `/ai-pipeline:architect` | `PLAN.md` | The design — you choose it |
 | 3. Build | `/ai-pipeline:developer` | a commit per phase, then the PR | After **every phase** |
 | 4. Gate | `/ai-pipeline:pre-pr-checklist` | GO / NO GO | Ship it or fix it |
 | 5. Review | `@claude-review`, then `/ai-pipeline:review-triage` | PR comments → fixes | Which findings to act on |
@@ -113,31 +113,37 @@ Create an implementation plan for the user-profiles feature.
 ```
 
 Claude reads the spec, `CLAUDE.md`, the architecture docs and the parts of the
-codebase the feature touches, and quietly writes down its own design. Then it stops —
-because **you design first**. The aim is a plan that is yours: one you could have argued
-for, and can explain to someone else, including why the alternatives lost.
+codebase the feature touches, and saves a short comparison of the
+options. Then it asks how you want to
+work:
 
-For a small change Claude recommends a short version of what follows, and asks.
+| | You get | Choose it when |
+|---|---|---|
+| **Full session** (recommended) | The options for each decision, as diagrams. You choose | You want to own the design, and be able to defend it |
+| **Quick session** | One suggested design, to approve or change | You are in a hurry |
+| **Your own design** | An honest review of it, decision by decision | You already have one in mind |
 
-### It briefs you on what exists
+A small change goes straight to the quick session; say so if you want the full one.
 
-Facts, no recommendations: a diagram of the modules, classes and data flow the feature
-touches today; the closest existing equivalent, walked through; the rules that bind the
-feature; known weaknesses it could copy; and the design questions the spec raises —
-as open questions:
+### The full session
 
-> - Where do ratings live — the existing movie repository or their own?
-> - The spec doesn't say whether ratings sync or stay local.
-> - A rating needs a schema migration. That's the one irreversible step.
+First, the facts: a diagram of what the feature touches today, the closest existing equivalent walked
+through, the rules that bind it, weaknesses it could copy, and the decisions ahead.
 
-Ask questions until you have the picture.
+Then one decision at a time. Each has two or three options with a diagram each. **The diagrams share one
+layout and only the difference is coloured**, so you can compare them at a glance, and a table gives the same
+facts for each: what changes, what gets harder later, what it costs, what happens in the hardest case.
 
-### You propose; it reviews
+**Claude shows no preference until you have chosen.** The comparison it saved before you started names a
+favourite, so it cannot just agree with you; it tells you where the file is, and you decide when to open it. Afterwards it speaks up only if another option is clearly better, and
+says what would go wrong. You can keep your choice. Ask "what would you do?" at any time.
 
-Sketch your design, in any form. Claude reviews it one decision at a time: a verdict
-(sound, a trade-off, or a problem, and how serious), the evidence behind it, the
-principle by name, and what best practice says versus what fits this codebase. Only then
-does it show its own design and compare. Where yours is better, it says so and uses yours.
+### Claims come with evidence
+
+A claim that something is better or usual here names a rule or lesson, a good example in your code, or the
+official documentation. Anything else is marked as opinion. `{{good-examples}}` in `.claude/pipeline.md`
+names the features you are proud of, so Claude copies those and not an old mistake that happens to be
+nearby.
 
 ### It agrees the shape with you before writing the detail
 
