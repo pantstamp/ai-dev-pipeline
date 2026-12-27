@@ -3,15 +3,17 @@ name: review-triage
 description: >
   Walks through a pull request's inline review comments one at a time, showing the code, the
   suggestion and an assessment, and waits for the user's decision on each; then applies the
-  accepted fixes, verifies, commits, pushes, replies on each thread, and checks for comments
-  newer than the last commit before merge. Use when the user wants to triage, go through or
+  accepted fixes, verifies, commits, pushes, drafts a reply for each thread and posts only the
+  text the user approved, and checks for comments newer than the last commit before merge. Use when the user wants to triage, go through or
   address PR review comments or findings.
 ---
 
 # Review Triage
 
 Not every review finding deserves a fix, and some are wrong. The user decides each one; this
-skill makes each decision informed and makes sure none is missed.
+skill makes each decision informed and makes sure none is missed. Replies are posted in the user's
+name, so the user decides those too: what to do about a finding and what to say about it are two
+separate decisions.
 
 ## Pipeline context
 
@@ -69,7 +71,7 @@ that uses it); otherwise most severe first. For each:
 - **Proposed change** — the concrete code or test
 - Ask: accept, reject, or change?
 
-Wait for the decision. Apply an accepted change before presenting the next finding; for a new
+Wait for the decision. It settles what to do, not what to say: replies come in step 4. Apply an accepted change before presenting the next finding; for a new
 test, confirm it fails when the behaviour it guards is broken.
 
 ### 3. Verify, commit, push
@@ -82,12 +84,47 @@ git commit -m "{type}({feature-name}): address review feedback on PR #{n}"
 git push
 ```
 
-Only with the user's go-ahead: reply on each thread with what changed and the commit hash. For a
-rejected finding, reply with the reason. Leave resolving threads to the user.
-- **On GitHub**: `gh api -X POST repos/{owner}/{repo}/pulls/{n}/comments/{id}/replies -f body=…`
-- **On GitLab**: `glab api -X POST projects/:id/merge_requests/{n}/discussions/{discussion}/notes -f body=…`
+### 4. Reply, one approved text at a time
 
-### 4. Before merge — late comments
+**Nothing is posted until the user has seen that exact text and approved it.** An approval covers one
+reply. "Reply to them all" or "go ahead" before the drafts were shown approves none of them: show the
+drafts.
+
+Draft after the push, so a reply describes the code as it ended up:
+- an accepted finding: what changed, and the commit hash
+- a rejected finding: the reason the user gave, not a stronger or softer one
+
+**Sound like the user.** Before the first draft, not earlier, open `~/.claude/ai-pipeline/reply-style.md`
+with the `Read` tool. If it exists, it is their personal style note, with real replies of theirs and
+corrections they made. Take the tone from it, never names, facts or details: its examples may come
+from another project. Without it, write short,
+plain and friendly, and say once, at the first draft, that they can give you a few of their own
+replies to start one.
+
+Show one draft per message: the location, the comment it answers in one line, and the draft in a
+code block, exactly as it would be posted. Ask: post it, edit it, or no reply?
+- **Edited** — if the user gave the full new text, that is the approved text. If they described a
+  change ("shorter", "don't thank them"), show the new draft and ask again.
+- **No reply** — leave the thread alone.
+
+Post an approved reply before you show the next draft. Post the approved text word for word: write it
+to a file outside the repository (a new temporary folder) with the `Write` tool, and post the file. Text
+inside a shell command can be changed by its quotes, backticks and `$`.
+- **On GitHub**: `gh api -X POST repos/{owner}/{repo}/pulls/{n}/comments/{id}/replies -F body=@{file}`
+- **On GitLab**: `glab api -X POST projects/:id/merge_requests/{n}/discussions/{discussion}/notes -F body=@{file}`
+
+If the code a reply describes changes between its approval and its posting, the approval no longer
+holds: show the reply again. If it changes after posting, draft a follow-up and ask in the same way.
+
+At the end, say which threads got a reply and which did not. Leave resolving threads to the user.
+
+**The style note.** When the user's edits show a habit (they always cut the thanks, they write in the
+first person), offer once, after the last reply, to add it to the note, and show the lines you would
+add. Write them only on a yes. The note is about the user, not the project: it stays on their
+machine, never in the repository. Keep it to one page: about ten real replies and a short list of
+habits, replacing the weakest example when it is full.
+
+### 5. Before merge — late comments
 
 A second review round can land after the fix commit, and it is easy to merge past. Before the
 user merges:
@@ -107,4 +144,5 @@ glab api projects/:id/merge_requests/{n}/discussions --paginate --output ndjson 
       | {path: .position.new_path, line: .position.new_line, body}'
 ```
 
-Anything returned is unaddressed by definition — triage it the same way.
+Anything returned is unaddressed by definition — triage it the same way. Replies the user posted
+through step 4 can show up here; skip those.

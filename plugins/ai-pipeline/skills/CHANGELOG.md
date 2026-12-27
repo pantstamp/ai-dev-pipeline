@@ -26,6 +26,15 @@ shows both lines, filled in, when they are missing.
 ### Developer
 - **The offer to run the pre-PR check says that its list comes first** and that checks can be skipped.
 
+### Review triage
+- **Every reply is approved before it is posted.** Triage used to ask for one go-ahead and then post
+  all replies, whose text the user had not seen. Now it drafts them after the fixes are pushed, shows
+  one at a time, and posts only the approved text, word for word, from a file so the shell cannot
+  change it.
+- **Drafts can sound like the user**, through a personal style note at
+  `~/.claude/ai-pipeline/reply-style.md`. It is optional, stays on the user's machine, and changes only
+  when they say yes.
+
 ## 3.0.1 — 2026-10-28
 
 The repository is renamed from `android-template-project` to `ai-dev-pipeline`, so the plugin is
