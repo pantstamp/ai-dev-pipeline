@@ -40,6 +40,8 @@ Omit if empty.
 
 ## Phase 1: {what this phase delivers}
 
+Covers: {the spec's criteria this phase completes, such as AC1, AC4 — or "groundwork for AC1"}
+
 ### Files to modify
 - `path/to/ExistingFile.kt` — what changes
 

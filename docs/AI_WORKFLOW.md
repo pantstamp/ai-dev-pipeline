@@ -75,9 +75,19 @@ spec is better than an assumption baked into the code. If a question reveals the
 feature is bigger than you thought, this is the cheapest possible moment to cut
 scope.
 
-You can also start from a GitHub issue ("we want to work on issue 23"). Claude reads it,
-then checks the causes the issue names against the code before interviewing you — issues
+You can also start from an issue ("we want to work on issue 23") or a Jira ticket ("PROJ-123").
+Claude reads it with its comments, and never changes it, then checks the causes the issue names against the code before interviewing you — issues
 describe symptoms well and causes only partially.
+
+**Jira** works in two ways; the project's `.claude/pipeline.md` says which in `{{issues}}`:
+
+| `{{issues}}` | Set it up once |
+|---|---|
+| `Jira (Atlassian connector)` | `claude mcp add --transport http atlassian https://mcp.atlassian.com/v2/mcp`, then sign in with `/mcp` |
+| `Jira (acli)` | Install Atlassian's `acli`, then `acli jira auth login --web` |
+
+If you already have the connector, there is nothing to add. If Jira cannot be reached, Claude says why
+and you can paste the ticket.
 
 Before the interview, Claude creates the branch from an up-to-date `master`. It will stop
 and ask if your working tree is dirty.
@@ -88,6 +98,9 @@ and ask if your working tree is dirty.
 implementation against them one by one, so a vague criterion becomes an
 unverifiable check later. "Profile loads quickly" is not a criterion; "profile
 screen renders from cache without a network call" is.
+
+Each criterion has a number (AC1, AC2, …) that never changes. The plan says which phase covers it, and
+the stage 4 check reports on it by that number.
 
 ---
 
@@ -236,7 +249,7 @@ Say "continue" when you are satisfied. Say what is wrong when you are not.
 
 **Tell Claude what you checked by hand** ("empty state looks right on the
 emulator"). It records each check in the phase commit as a `Verified-manually:`
-trailer. The stage 4 gate cannot see this conversation, and reads these trailers
+trailer, with the number of the criterion it proves. The stage 4 gate cannot see this conversation, and reads these trailers
 to count an acceptance criterion as covered.
 
 ### Per-phase verification is deliberately narrow
@@ -361,7 +374,7 @@ then, and neither of the two that had none.
 ### Reading the result
 
 - **GO** — proceed.
-- **CONDITIONAL GO** — usually unverified acceptance criteria or rule review
+- **CONDITIONAL GO** — usually partial (built, but not tested) or unverified acceptance criteria, or rule review
   findings. These need a decision from you, not an automatic fix: Claude takes
   them one at a time. Check the criteria; fix or dismiss each finding.
 - **NO GO** — the pre-flight failed, or the plan and the diff disagree.
