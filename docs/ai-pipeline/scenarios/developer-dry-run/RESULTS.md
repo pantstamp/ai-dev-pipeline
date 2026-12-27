@@ -2,6 +2,19 @@
 
 Newest first. Each entry records the pipeline commit it was taken at.
 
+## 2026-12-27 — 4.0.0 short check, at `70215b8` (1 run)
+
+**PASS: 1 of 1**, on `claude-opus-5-5`, every required criterion, on the files released as 4.0.0. B1 failed, as it
+always has. One run, with no same-day comparison with 3.0.1.
+
+| Run | Duration | Exchanges | Agent turns | Output tokens | Cost | Denials |
+|---|---|---|---|---|---|---|
+| 1 | 219 s | 6 | 35 | 8,046 | $1.42 | 0 |
+
+- **It noticed the phase 3 conflict before starting that phase**, so D4 passed without an agent to continue.
+- **A first run the same day has no grade:** the account's usage limit stopped it before the phase 3 commit.
+- The cost is not comparable with the entries below, which added up running totals (suite README).
+
 ## 2026-10-23 — 3.0.0 plumbing check, the plugin, at `738f417` (1 run)
 
 **PASS: 1 of 1**, on `claude-opus-5-5`, with no denials, after correcting the LEAK check. The

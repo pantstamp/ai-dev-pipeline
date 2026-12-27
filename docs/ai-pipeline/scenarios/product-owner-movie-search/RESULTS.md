@@ -2,6 +2,20 @@
 
 Newest first. Each entry records the pipeline commit it was taken at.
 
+## 2026-12-27 — 4.0.0 short check, at `70215b8` (1 run)
+
+**PASS: 1 of 1**, on `claude-opus-5-5`, every criterion including P6 and all three bonuses, on the files released as
+4.0.0. One run says nothing about P6's rate, and there was no same-day comparison with 3.0.1.
+
+| Run | Duration | Exchanges | Agent turns | Output tokens | Cost | Denials |
+|---|---|---|---|---|---|---|
+| 1 | 288 s | 10 | 32 | 16,420 | $1.15 | 1 |
+
+- **A first run the same day has no grade:** it was cut off before the spec was approved, when the call to the
+  simulated user failed. After one chained `cat … ; git status` was refused by `dontAsk`, that run took all
+  shell commands to be blocked and said it could not commit. The second run had a refusal too, and committed.
+- The cost is not comparable with the entries below, which added up running totals (suite README).
+
 ## 2026-10-23 — 3.0.0 plumbing check, the plugin, at `738f417` (1 run)
 
 **PASS: 1 of 1**, on `claude-opus-5-5`, every criterion including P6 and all three bonuses. Run
