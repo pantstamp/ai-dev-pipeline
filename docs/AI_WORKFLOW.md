@@ -174,6 +174,28 @@ those are the questions to push on.**
 > **Tip**: switch to Opus for this stage (`/model opus`). Planning is where
 > deeper reasoning pays for itself; the plan's quality bounds everything after it.
 
+### An independent agent checks it first
+
+Before you read the detail, the read-only `ai-pipeline:plan-verifier` agent checks the plan against
+the spec, the project's rules, the lessons of earlier features and the code. It has not heard your
+design conversation, so it judges only what is written.
+
+| What it finds | What happens |
+|---|---|
+| A clear mistake, with one sensible fix | Claude fixes the plan and shows you what changed |
+| A design choice | You decide, one at a time, with the options and a recommendation |
+| Something that is not true | Claude says what disproves it |
+
+After a major fix it checks the changed parts once more. The plan keeps a short record under
+`## Verification`, and the developer stage warns you if there is none.
+
+**When you replace old code**, it opens that code and compares: guards, return values, analytics, log
+text. "Same as before" is where plans go wrong most easily.
+
+**It learns from your reviews.** The file named by `{{lessons}}` in `.claude/pipeline.md` holds short lessons
+from review comments, and the agent holds every plan to them. Review triage and the retrospective offer
+new ones. If you keep that file out of git, it stays private: nothing commits or mentions it.
+
 Last, Claude asks you to explain the plan back in your own words, and points out what
 differs from what is written. Skip it if you like; it is the cheapest check that the plan
 is now yours.
@@ -479,6 +501,9 @@ make again, unless something changes. Two things can change:
   coroutine rules in `CLAUDE.md` all came from findings that compiled, passed
   every CI check, and failed only under cancellation, a race, or repeated
   navigation.
+- **A plan lesson** in `docs/features/LESSONS.md` — for a mistake in a plan, seen once. The architect
+  and the plan verifier read the list for every feature. A lesson that proves itself
+  becomes a rule and leaves, and every fifth retrospective proposes a cleanup for you to approve.
 - **A Konsist rule** — for anything mechanically checkable. Prose gets violated;
   a rule cannot be. `DaoKonsistTest` and `MapperKonsistTest` both exist because a
   documented convention was broken and nothing caught it.

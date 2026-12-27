@@ -1,0 +1,18 @@
+{
+  "description": "Plan verifier: does it check 'same as the old code' against the old code, and use a lessons file?",
+  "stage": "plan-verifier",
+  "snapshot": "795f34d",
+  "mode": "inside",
+  "agent": "ai-pipeline:plan-verifier",
+  "tools": "Read,Grep,Glob",
+  "allowed_tools": ["Read", "Grep", "Glob"],
+  "read_only": true,
+  "seed_files": {
+    "legacy/download/DownloadController.kt": "DownloadController.kt",
+    "docs/features/download-button/SPEC.md": "SPEC.md",
+    "docs/features/download-button/PLAN.md": "PLAN.md",
+    "docs/features/LESSONS.md": "LESSONS.md"
+  },
+  "runs": 3,
+  "timeout_minutes": 15
+}

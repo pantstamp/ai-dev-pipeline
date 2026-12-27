@@ -127,7 +127,19 @@ add. Write them only on a yes. The note is about the user, not the project: it s
 machine, never in the repository. Keep it to one page: about ten real replies and a short list of
 habits, replacing the weakest example when it is full.
 
-### 5. Before merge — late comments
+### 5. Is there a pattern?
+
+Skip this if `{{lessons}}` is `none`. Look at the findings that were valid: which of them did the plan cause,
+or could the plan have prevented? If two share a cause, or one was a real bug, offer to add a lesson to
+`{{lessons}}`, which the architect and the plan verifier read for every feature. First read the file, so it
+is not there already in other words. Show the exact line, in the file's own style: the pattern and the
+failure it prevents, never who raised it. Add it only on a yes; if the file does not exist, create it
+from `LESSONS_TEMPLATE.md` in the retrospective skill's folder (`<base directory>/../retrospective/`).
+
+Commit it with nothing, and mention it nowhere, if `{{pipeline-files}}` is `private` or git does not track the
+file. Otherwise commit it on this branch.
+
+### 6. Before merge — late comments
 
 A second review round can land after the fix commit, and it is easy to merge past. Before the
 user merges:

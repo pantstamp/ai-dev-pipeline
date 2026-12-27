@@ -41,6 +41,7 @@ project may check its AI-instruction files for paths that do not exist, and this
 | `{{architecture-rules-home}}` | **Fill in:** the module or folder of those rules, or `none` | yes | Where a new architecture rule is written |
 | `{{rules}}` | **Fill in:** e.g. `CLAUDE.md`, or the files that hold the coding rules | no | The files holding the project's coding rules, read before planning or writing code |
 | `{{rules-home}}` | **Fill in:** e.g. `CLAUDE.md` | no | Where a new coding rule is written |
+| `{{lessons}}` | **Fill in:** e.g. `docs/features/LESSONS.md`, or `none` | yes | The plan lessons from earlier features, read by the architect and the plan verifier, and looked after by review triage and the retrospective. An existing file keeps its style; a missing one is created when the first lesson comes. If git does not track it, it is treated as private. `none`: lessons go to the rules or stay in `RETRO.md` |
 | `{{rule-review}}` | **Fill in:** the sections or files of `{{rules}}` to review by hand, or `none` | yes | The sections or files of `{{rules}}` whose rules the toolchain cannot check |
 | `{{lint}}` | **Fill in:** e.g. `./gradlew lint`; say whether warnings fail it — or `none` | yes | The lint task and whether warnings fail it. Phases do not run it; the pre-PR check does, as a step of `{{pre-flight}}` |
 | `{{residue-extra}}` | **Fill in:** leftovers the project's tools do not flag, or `none` | yes | Residue the gate looks for beyond the skills' own list |

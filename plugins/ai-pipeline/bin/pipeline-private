@@ -56,16 +56,26 @@ def patterns(values):
     return found
 
 
-def visible(names):
-    """(patterns git does not ignore, files git already tracks)."""
+def start_of(values):
+    base = values.get("base") or stop("{{base}} is missing in " + CONFIG)
+    return next((ref for ref in (f"origin/{base}", base)
+                 if git("rev-parse", "--verify", "-q", ref, may_fail=True)), None) or stop(f"no branch named {base}")
+
+
+def visible(names, values):
+    """(patterns git does not ignore, files this branch added to git, files the base branch has already).
+    The last were committed before the project went private: hiding cannot undo it, and it is no
+    reason to stop at every feature."""
     open_ones = [p for p in names if subprocess.run(
         ["git", "check-ignore", "-q", "--no-index", p[1:].replace("*", "any-feature")]).returncode]
-    tracked = git("ls-files", "--", *[f":(glob){p[1:]}" for p in names]).splitlines()
-    return open_ones, tracked
+    globs = [f":(glob){p[1:]}" for p in names]
+    tracked = git("ls-files", "--", *globs).splitlines()
+    shared = set(git("ls-tree", "-r", "--name-only", start_of(values)).splitlines()) if tracked else set()
+    return open_ones, [t for t in tracked if t not in shared], [t for t in tracked if t in shared]
 
 
-def hide(names):
-    open_ones, tracked = visible(names)
+def hide(names, values):
+    open_ones, tracked, old = visible(names, values)
     if open_ones:
         path = Path(git("rev-parse", "--git-path", "info/exclude").strip())
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -78,12 +88,15 @@ def hide(names):
         print("Now hidden from git in this clone:\n" + "\n".join(f"  {p[1:]}" for p in open_ones))
     else:
         print("Every pipeline file was already hidden.")
-    return report_tracked(tracked)
+    return report_tracked(tracked, old)
 
 
-def report_tracked(tracked):
+def report_tracked(tracked, old):
     if tracked:
-        print("ALREADY IN GIT, so hiding does not work for them:\n" + "\n".join(f"  {t}" for t in tracked))
+        print("ADDED TO GIT ON THIS BRANCH, so hiding does not work for them:\n" + "\n".join(f"  {t}" for t in tracked))
+    if old:
+        print(f"Note: {len(old)} pipeline file(s) are in the base branch since before, such as {old[0]}. "
+              "New files are private; those stay as they are.")
     return bool(tracked)
 
 
@@ -101,13 +114,12 @@ def check(names, values, text_file):
             found = True
             print(f"{title}:\n" + "\n".join(f"  {line}" for line in lines))
 
-    open_ones, tracked = visible(names)
+    open_ones, tracked, old = visible(names, values)
     show("NOT HIDDEN, so `git add` could pick them up (run `pipeline-private hide`)", [p[1:] for p in open_ones])
-    show("TRACKED BY GIT", tracked)
-    base = values.get("base") or stop("{{base}} is missing in " + CONFIG)
-    start = next((ref for ref in (f"origin/{base}", base) if git("rev-parse", "--verify", "-q", ref, may_fail=True)), None)
-    if not start:
-        stop(f"no branch named {base}")
+    show("ADDED TO GIT ON THIS BRANCH", tracked)
+    show("CHANGED ON THIS BRANCH, though the base branch has it", [
+        o for o in old if git("diff", "--name-only", git("merge-base", start_of(values), "HEAD").strip(), "--", o)])
+    start = start_of(values)
     globs = [f":(glob){p[1:]}" for p in names]
     show("IN THIS BRANCH'S COMMITS, even if removed later",
          git("log", "--format=%h %s", f"{start}..HEAD", "--", *globs).splitlines())
@@ -153,15 +165,15 @@ def main():
         return 0
     names = patterns(values)
     if args.action == "hide":
-        return int(hide(names))
+        return int(hide(names, values))
     if args.action == "check":
         return int(check(names, values, text))
-    open_ones, tracked = visible(names)
+    open_ones, tracked, old = visible(names, values)
     if open_ones:
         print("Git can see these:\n" + "\n".join(f"  {p[1:]}" for p in open_ones))
-    seen = report_tracked(tracked)
+    seen = report_tracked(tracked, old)
     if not open_ones and not seen:
-        print("Every pipeline file is hidden from git.")
+        print("Every pipeline file of this branch is hidden from git.")
     return int(bool(open_ones) or seen)
 
 

@@ -34,6 +34,7 @@ project may check its AI-instruction files for paths that do not exist, and this
 | `{{architecture-rules-home}}` | `test/konsist` | yes | Where a new architecture rule is written |
 | `{{rules}}` | `CLAUDE.md` | no | The files holding the project's coding rules, read before planning or writing code |
 | `{{rules-home}}` | `CLAUDE.md` | no | Where a new coding rule is written |
+| `{{lessons}}` | `docs/features/LESSONS.md` | yes | The plan lessons from earlier features, read by the architect and the plan verifier, and looked after by review triage and the retrospective. An existing file keeps its style; a missing one is created when the first lesson comes. If git does not track it, it is treated as private. `none`: lessons go to the rules or stay in `RETRO.md` |
 | `{{rule-review}}` | "Flow and coroutines", "Compose", "MVI pattern" | yes | The sections or files of `{{rules}}` whose rules the toolchain cannot check |
 | `{{lint}}` | `./gradlew lint`; warnings fail it (`warningsAsErrors`) | yes | The lint task and whether warnings fail it. Phases do not run it; the pre-PR check does, as a step of `{{pre-flight}}` |
 | `{{residue-extra}}` | unused imports — Spotless in this project does not flag them | yes | Residue the gate looks for beyond the skills' own list |

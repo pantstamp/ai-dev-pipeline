@@ -45,10 +45,11 @@ owner for issues) have a step for each host `{{hosting}}` supports.
 
 ## Agents
 
-Two skills hand bounded work to an agent in the plugin's `agents/`, started as `ai-pipeline:<agent>`:
+Three skills hand bounded work to an agent in the plugin's `agents/`, started as `ai-pipeline:<agent>`:
 
 | Agent | Used by | Model | Why an agent |
 |---|---|---|---|
+| `ai-pipeline:plan-verifier` | `/ai-pipeline:architect`, on the finished plan, twice at most | inherit | Judges the plan without having heard the design; read-only |
 | `ai-pipeline:phase-implementer` | `/ai-pipeline:developer`, once per phase | Sonnet | Keeps implementation's bulk out of the main conversation; every phase starts from PLAN.md alone |
 | `ai-pipeline:pre-pr-gate` | `/ai-pipeline:pre-pr-checklist` | inherit | Judges the branch without the account of the session that wrote it; read-only |
 

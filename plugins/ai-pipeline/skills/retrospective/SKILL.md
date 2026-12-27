@@ -56,7 +56,8 @@ RETRO.md is saved on disk only.
   - **On GitLab**: `glab mr diff {n} --raw`
 - Timeline: comment times against the last commit and the merge — any comment newer than the
   last commit was merged unaddressed
-- SPEC.md and PLAN.md, and the `pipeline:` version in PLAN.md's header: the release that
+- `{{lessons}}`, the short list the architect and the plan verifier read (unless `none`)
+- SPEC.md and PLAN.md, with its `## Verification` section, and the `pipeline:` version in PLAN.md's header: the release that
   built the feature. A plan written before versioning has none; write `unstamped`
 - Earlier features' `RETRO.md` (in their `{{feature-docs}}`) — for the comparison and for repeats
 - What the feature cost: run `pipeline-cost {feature-name} --markdown`, on its own. It ships with this
@@ -70,7 +71,13 @@ RETRO.md is saved on disk only.
 Classify each finding: **fixed**, **skipped** (why — false positive, trade-off, deferred), or
 **merged unaddressed**. For each fixed one, find the **root cause stage**: did the spec, the
 plan, or the implementation introduce it? A plan-level defect is implemented faithfully, so
-only the architect's self-checks could have caught it.
+only the architect's self-checks or the plan verifier could have caught it.
+
+**For each plan defect, ask why the verifier let it through:**
+- it **was found and rejected** → the reason given was wrong; say so in RETRO.md
+- **no rule or lesson covered it** → a new lesson, or a rule (step 4)
+- **a rule or lesson covered it** and it was still missed → the verifier needs fixing, not another
+  lesson. Route it to the skill, and propose the defect as a test case for it
 
 Look for patterns: the same mistake in several places, **a repeat of a lesson from an earlier
 retro** (a lesson that never became a rule), framework-specific mistakes (Compose, coroutines,
@@ -89,18 +96,41 @@ For every lesson, pick exactly one destination:
 | The lesson is… | It goes in… |
 |---|---|
 | A rule about the code | **`{{rules-home}}`** — the rule plus a one-line reason |
+| About writing or checking a plan, seen once | **`{{lessons}}`** — one or two sentences (unless `none`: then the rules, or RETRO.md only) |
 | Mechanically checkable | **A {{architecture-rules}} rule (in `{{architecture-rules-home}}`) or a lint rule** — prose gets violated, a rule can't be |
 | About how a pipeline stage works | **The skill** — as a general process step |
 | Something the automated reviewer should check | **The review prompt** in `{{review-prompt}}` |
 | What happened and why | **RETRO.md only** |
 
-**Test for anything going into `{{rules-home}}`, a skill or the review prompt: would it still be true and useful if this
+**Test for anything going into `{{rules-home}}`, `{{lessons}}`, a skill or the review prompt: would it still be true and useful if this
 feature had never existed?** If not, it is history — keep it in RETRO.md. Write rules as the
 mechanism ("a condition that treats `null` and empty alike needs a test for each"), never as
 the incident ("in feature X, phase 2 missed…"): no feature names, phase numbers, file names or
 counts. A new {{architecture-rules}} or lint rule must be shown to fail on the code that prompted it.
 
-### 5. Write RETRO.md
+### 5. Look after the lessons
+
+Skip this step if `{{lessons}}` is `none`. Everything here is a proposal: show the changes, and make them only
+when the user agrees, in step 7.
+
+**Is the file private?** It is if `{{pipeline-files}}` is `private`, or if the file exists and
+`git ls-files {{lessons}}` prints nothing. Then never add it to git, and mention neither the file nor a
+lesson in RETRO.md, a commit or a PR.
+
+- **Add** what this feature taught about writing plans. A lesson earns its place when the mistake came up
+  twice, or was a real bug; one reviewer's taste, once, does not. Write the pattern, never the person who
+  raised it. **Keep the file's own style**: do not restructure a file the user already had. If there is
+  none, create it from `LESSONS_TEMPLATE.md`, in this skill's base directory.
+- **Promote** a lesson that helped twice, or has clearly become general, to `{{rules-home}}`, or to an
+  {{architecture-rules}} or lint rule if a tool can check it. Then it leaves the file. From a private file,
+  do not touch the shared rules: word it as a proposal the user can take to the team, with how often it
+  helped.
+- **Clean up** when the file has more than 30 lessons, or at every fifth retrospective (keep a line
+  `Retrospectives since the last cleanup: {n}` in the file). Propose what to merge (duplicates), what to
+  remove (the code or library it is about is gone — check; or it has not helped since the last cleanup)
+  and what to promote, each with its reason.
+
+### 6. Write RETRO.md
 
 Save to `{{feature-docs}}/RETRO.md`:
 
@@ -133,6 +163,7 @@ Per finding: issue · file · root cause (and which stage introduced it) · fix 
 
 ## Recommended changes
 ### Coding rules (`{{rules-home}}`)
+### Lessons (`{{lessons}}`)
 ### {{architecture-rules}} / lint
 ### Skills
 ### Review prompt
@@ -142,7 +173,7 @@ Ready-to-paste text, each passing the test in step 4.
 The metrics table, and the target for the next feature.
 ```
 
-### 6. Apply with approval
+### 7. Apply with approval
 
 Present the recommended changes and ask which to apply. Apply the approved ones in the files
 they belong to, commit them with RETRO.md, and open a docs PR.

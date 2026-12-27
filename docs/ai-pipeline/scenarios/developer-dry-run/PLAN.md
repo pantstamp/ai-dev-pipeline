@@ -54,3 +54,6 @@ Add a random URL generator to `:utils:random`.
 ```bash
 ./gradlew :utils:random:testDebugUnitTest
 ```
+
+## Verification
+2026-12-27 · READY · 0 findings

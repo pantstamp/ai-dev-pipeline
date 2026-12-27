@@ -49,6 +49,11 @@ the prefix matching the change type: `git fetch origin {{base}}`, then branch fr
 `origin/{{base}}`. Tell the user the branch and the phase you're
 starting from. When resuming, `git log --oneline {{base}}..HEAD` shows which phases are done.
 
+**Was the plan verified?** Look for `## Verification` in PLAN.md. If it is missing, or says that the
+verification was skipped or not run, say so once before phase 1: the plan is built exactly as written,
+so its mistakes will be too. Offer to have the `ai-pipeline:architect` skill verify it now, or to go on. It
+is the user's choice, and not asked again for later phases or when resuming.
+
 ### 2. For each phase
 
 Each phase is implemented by the **`ai-pipeline:phase-implementer` agent** (Sonnet), not in this
@@ -137,6 +142,9 @@ each open check by what to look at. Save the text to a file outside the reposito
 `pipeline-private check --text {file}` before the push. It looks through the branch's files, commits
 and messages, and the text. If it finds something, do not push: show it, and settle it with the user.
 Rewriting commits needs their yes.
+
+**Findings the user overrode** (in the plan's `## Verification`) go into the Summary, each as the decision
+and its reason, so a reviewer does not have to raise it again.
 
 Then push and open the PR, the host's way (`{{hosting}}`). Use the plan's phase titles as the
 structure of the description, not a fixed list of layers.

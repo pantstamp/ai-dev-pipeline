@@ -14,7 +14,8 @@ Entries are grouped by stage and say what changed and why.
 shows both lines, filled in, when they are missing. Take `lint` out of `{{verification}}` if it is
 there, and add the architecture-rule task if it runs in seconds. Plans written earlier still name
 lint in their phases: remove it there too. `{{issues}}` can now be Jira. **Add the new name `{{pipeline-files}}`**: `committed` keeps everything as it
-was. Without it a stage that needs it stops and says so.
+was. **Add the new name `{{lessons}}`**: a path such as `docs/features/LESSONS.md`, an existing file of
+yours, or `none`. Without them a stage that needs one stops and says so.
 
 ### All stages
 - **Private mode**, for someone who uses the pipeline in a project whose team does not. The new required
@@ -49,6 +50,13 @@ was. Without it a stage that needs it stops and says so.
 - **Records the issue or ticket** in the spec's header, and **keeps code design out of the spec**.
 
 ### Architect
+- **An independent agent verifies the plan** before the user reads it: the new
+  `ai-pipeline:plan-verifier`. Most real review findings so far were designed into the plan and then built
+  faithfully. It checks coverage, facts, claims that something works like the old code, rules and
+  lessons, states and timing, layers and simplicity, tests, names and comments, Compose, and what the
+  release needs. Every finding quotes the plan and describes a concrete failure. The architect fixes
+  clear mistakes and lists them, the user decides design choices, and a second round follows only after
+  a major fix. The plan records it under `## Verification`.
 - **Each phase says which criteria it covers**, and every criterion must be covered by some phase.
 - **No phase runs lint any more**, not even one that touches UI. On a large app module it takes many
   minutes per phase; the pre-PR check runs it once for the whole branch. `{{verification}}` is the
@@ -69,14 +77,22 @@ was. Without it a stage that needs it stops and says so.
   sessions, it shows 85 to 100%, because some background calls are never logged.
 
 ### Retrospective
+- **Keeps plan lessons** in `{{lessons}}`, which the architect and the plan verifier read for every feature.
+  It works with an existing file in its own style. **A file that git does not track is private**: it is
+  never committed, and no plan, PR or retro mentions it. Past 30 lessons, and at every fifth
+  retrospective, it proposes a cleanup. Nothing changes without the user's yes.
+- **Asks why each plan defect got past the verifier:** no lesson covered it, or one did and was missed.
 - **Offers the cost table for RETRO.md**, and compares it with earlier retros. It is added only when
   the user agrees, because the file is committed for everyone to read.
 
 ### Developer
+- **Warns before phase 1 when the plan was not verified**, and goes on if the user wants. A finding the
+  user overrode is explained in the PR.
 - **A manual check names the criterion it proves**, and a PR for a Jira ticket carries its key.
 - **The offer to run the pre-PR check says that its list comes first** and that checks can be skipped.
 
 ### Review triage
+- **Offers to turn a pattern in the comments into a plan lesson**, while they are fresh.
 - **Every reply is approved before it is posted.** Triage used to ask for one go-ahead and then post
   all replies, whose text the user had not seen. Now it drafts them after the fixes are pushed, shows
   one at a time, and posts only the approved text, word for word, from a file so the shell cannot
