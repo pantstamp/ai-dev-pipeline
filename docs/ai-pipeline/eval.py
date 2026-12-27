@@ -693,9 +693,10 @@ def pipeline_lines():
 
 def check_project_paths():
     """A skill or agent opens its own files from its base directory, and the project's only through
-    `.claude/pipeline.md`; Claude Code's own settings files are the project's too. Any other `.claude/…` path resolves only when the pipeline is copied
-    into the project, not when it is installed machine-wide or as a plugin."""
-    found = re.compile(r"\.claude/(?!pipeline\.md|settings(\.local)?\.json)")
+    `.claude/pipeline.md`; Claude Code's own settings files are the project's too, and `~/.claude/`
+    is the user's. Any other `.claude/…` path resolves only when the pipeline is copied into the
+    project, not when it is installed machine-wide or as a plugin."""
+    found = re.compile(r"(?<!~/)\.claude/(?!pipeline\.md|settings(\.local)?\.json)")
     return [f"{path}:{number}: names a project-relative pipeline path: {line.strip()}"
             for path, number, line in pipeline_lines() if found.search(line)]
 

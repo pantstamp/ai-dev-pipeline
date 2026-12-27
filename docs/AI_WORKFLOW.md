@@ -404,8 +404,15 @@ Go through the review comments on PR #XX.
 
 Claude presents one finding at a time — the code, the claim, its own assessment and a
 proposed change — and waits for your decision. Not every finding deserves a fix; some are
-wrong. After the last one it verifies, commits, pushes, and (with your go-ahead) replies on
-each thread.
+wrong. After the last one it verifies, commits and pushes.
+
+Then come the replies, which are posted in your name, so each needs your approval. Claude shows one
+draft at a time; you post it, edit it, or leave the thread without a reply. Only the text you
+approved is posted, word for word.
+
+**To make drafts sound like you**, give Claude five to ten real PR replies of yours. It keeps them in
+a personal style note, `~/.claude/ai-pipeline/reply-style.md`, on your machine and outside the
+project. It suggests additions when your edits show a habit, and writes them only if you agree.
 
 ### Before you merge, check for comments newer than your last commit
 
