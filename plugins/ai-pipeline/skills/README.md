@@ -1,6 +1,6 @@
 # AI-Assisted Android Development — Skills
 
-Six skills for the feature pipeline, shipped as the `ai-pipeline` plugin, so each is invoked as
+Seven skills, six for the pipeline's stages and one for its cost, shipped as the `ai-pipeline` plugin, so each is invoked as
 `/ai-pipeline:<skill>`. **The step-by-step guide is
 [`docs/AI_WORKFLOW.md`](../../../docs/AI_WORKFLOW.md)** — what to type at each stage, what to check
 before moving on, and where the human checkpoints are. It is kept in one place on purpose so
@@ -14,6 +14,7 @@ two copies cannot drift.
 | 4. Gate | `/ai-pipeline:pre-pr-checklist` | GO / CONDITIONAL GO / NO GO |
 | 5. Review | comment `@claude-review` on the PR, then `/ai-pipeline:review-triage` | review fixes + thread replies |
 | 6. Learn | `/ai-pipeline:retrospective` | `RETRO.md` + routed rule changes, on a docs branch |
+| Any time | `/ai-pipeline:cost-report` | what a feature cost, per stage: dollars, time, tokens |
 
 The review itself is not a skill: it runs in GitHub Actions
 (`.github/workflows/claude-review.yml`) and is opt-in, because it costs API credits.
@@ -80,6 +81,8 @@ SPEC, PLAN and RETRO headers record it as `pipeline: vX.Y.Z`.
   [`CHANGELOG.md`](CHANGELOG.md)**, under its stage, saying what changed and why.
 - **A release** runs the golden scenarios ([`docs/ai-pipeline/`](../../../docs/ai-pipeline/README.md)),
   and passes when none is worse than the previous release run the same day (the suite README, "Status").
+  It also runs `plugins/ai-pipeline/bin/pipeline-cost --check-prices`, corrects `prices.json` if a price
+  differs, and sets its `checked` date. `eval.py check` fails a release dated over 30 days after it.
   Then, in the release PR itself, it renames `Unreleased` to the version and date and sets
   `PIPELINE_VERSION` and `plugin.json`'s version together, so the tagged commit carries all
   three. After merge, tag the merge commit

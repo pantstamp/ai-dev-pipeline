@@ -34,6 +34,24 @@ lint in their phases: remove it there too.
   minutes per phase; the pre-PR check runs it once for the whole branch. `{{verification}}` is the
   whole per-phase command, so a project decides in one place what each phase runs.
 
+### Cost report (new)
+- **`/ai-pipeline:cost-report` shows what a feature cost**, per stage: estimated dollars, active time
+  and tokens. The script behind it, `bin/pipeline-cost`, reads Claude Code's logs on this machine,
+  sends nothing and prints only counts. It needs Python 3. Prices are Claude API list prices in
+  `prices.json`. To skip the permission prompt, allow `Bash(pipeline-cost *)`.
+- **Prices cannot go stale unnoticed.** `pipeline-cost --check-prices` compares every token price with
+  the official pricing page. The report says when its prices were last checked over 30 days ago, and
+  `eval.py check` fails a release whose prices were not checked in the 30 days before it.
+- **A company's own prices** go in the project's `.claude/pipeline-prices.json`, which is optional: a
+  discount as one `multiplier`, or prices per model. The report says which prices it used. Models named
+  the way Bedrock and Google Cloud name them are recognised.
+- **Its limits are printed with it.** Compared with the totals Claude Code itself recorded for 18
+  sessions, it shows 85 to 100%, because some background calls are never logged.
+
+### Retrospective
+- **Offers the cost table for RETRO.md**, and compares it with earlier retros. It is added only when
+  the user agrees, because the file is committed for everyone to read.
+
 ### Developer
 - **The offer to run the pre-PR check says that its list comes first** and that checks can be skipped.
 

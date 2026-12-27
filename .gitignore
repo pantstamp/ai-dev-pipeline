@@ -71,3 +71,6 @@ captures/
 
 # Python bytecode (docs/ai-pipeline/eval.py)
 __pycache__/
+
+# A company's own Claude prices, often confidential. This repository is public.
+.claude/pipeline-prices.json
