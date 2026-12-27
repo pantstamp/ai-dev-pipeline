@@ -70,6 +70,9 @@ yours, or `none`. **Add the new name `{{good-examples}}`**: features worth copyi
   clear mistakes and lists them, the user decides design choices, and a second round follows only after
   a major fix. The plan records it under `## Verification`.
 - **Each phase says which criteria it covers**, and every criterion must be covered by some phase.
+- **Each phase says which earlier phases it depends on**, and why: it uses their code, or changes the same file.
+  The plan verifier checks the line and the PR planner uses it to see which PRs are independent. Phases are
+  still built one at a time; the lines will show whether building some in parallel would ever pay off.
 - **No phase runs lint any more**, not even one that touches UI. On a large app module it takes many
   minutes per phase; the pre-PR check runs it once for the whole branch. `{{verification}}` is the
   whole per-phase command, so a project decides in one place what each phase runs.
@@ -123,6 +126,9 @@ yours, or `none`. **Add the new name `{{good-examples}}`**: features worth copyi
 ### Developer
 - **Warns before phase 1 when the plan was not verified**, and goes on if the user wants. A finding the
   user overrode is explained in the PR.
+- **SPEC.md stays current.** When an answer during development changes what the feature does, SPEC.md is updated
+  along with PLAN.md, and the user sees the old and the new sentence. Only PLAN.md used to change, so the
+  pre-PR check judged the code against criteria nobody wanted any more. Both now go into the phase's commit.
 - **A manual check names the criterion it proves**, and a PR for a Jira ticket carries its key.
 - **The offer to run the pre-PR check says that its list comes first** and that checks can be skipped.
 

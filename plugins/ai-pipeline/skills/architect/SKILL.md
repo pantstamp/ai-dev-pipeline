@@ -244,6 +244,9 @@ actually touches. Every phase:
 - **includes its own tests** — no code phase ships untested waiting for a later "testing"
   phase
 - **leaves the project compiling and its tests passing**
+- says on its `Depends on:` line which earlier phases it needs, and why: it uses their code, or it changes the
+  same file. Shared files are easy to miss: DI modules, navigation, string resources, build files. "none" is
+  a normal answer; coming later in the order is not a dependency
 - ends with a **verification command**: `{{verification}}`, and nothing added to it. **No phase runs
   `{{lint}}`**, not even one that touches UI: it can take many minutes on a large module, and the
   pre-PR check runs it once for the whole branch. **Add each resource in the phase that first uses

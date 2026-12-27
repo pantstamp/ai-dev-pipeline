@@ -102,8 +102,8 @@ plan with your reading of it.
 
 **b) Handle the result.**
 - **`BLOCKED`** — put the question to the user. Then continue the **same** agent (SendMessage)
-  with the answer, and handle its next result the same way. If the answer changes the plan,
-  update PLAN.md first and tell the agent what changed.
+  with the answer, and handle its next result the same way. If the answer changes the plan or what
+  the feature does, update the documents first (below) and tell the agent what changed.
 - **`DONE`** — go to c).
 
 **c) Check the report; don't take it on trust.**
@@ -124,12 +124,26 @@ on screen (screenshot or log) before acting. An action taken while a spinner is 
 tests the spinner.
 
 If the user asks for changes, continue the **same** agent with their feedback, so it keeps its
-context of the phase, then go back to c). If the feedback changes what the phase specifies,
-update PLAN.md first and tell the agent to re-read it: PLAN.md is the agreed record, and the
-pre-PR gate checks the code against it.
+context of the phase, then go back to c). If the feedback changes what the phase specifies or what
+the feature does, update the documents first and tell the agent to re-read them.
+
+**Keep both documents true.** They are the agreed record, and the pre-PR gate checks the code against
+them. When an answer or feedback from the user changes…
+- **how it is built** (a class, a file, a signature) → PLAN.md only
+- **what the feature does** (what users see, what a criterion asks for, an edge case, what is out of
+  scope) → SPEC.md and PLAN.md
+
+Change SPEC.md only where the user decided it, never to match code that turned out differently. A changed
+criterion keeps its number, a new one takes the next free number and goes into a phase's `Covers:` line (and
+the `Completes` column of `## Pull requests`, if there is one), and a dropped one leaves a gap. The
+report of d) itself shows the old and the new sentence, even if you showed them before, so the user approves
+the wording with the phase.
 
 **f) Commit the approved phase.** Stage the phase's files by name — not `git add -A`, which also
 sweeps in scratch files and IDE state. Ask about anything unexpected.
+
+If SPEC.md or PLAN.md changed during the phase, they go into the same commit, unless `{{pipeline-files}}` is
+`private`.
 
 Record every manual check the user reported for this phase (on a device, emulator or preview)
 as a `Verified-manually:` trailer, one per check, naming what was checked and where,

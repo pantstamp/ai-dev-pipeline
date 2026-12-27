@@ -6,6 +6,7 @@ beyond this file, `{{rules}}` and `.claude/pipeline.md` (whose values, such as
 skill reuses them in commit messages and the PR description. `pipeline:` is
 the version in `PIPELINE_VERSION`, in the folder above this skill's base directory
 (`<base directory>/../PIPELINE_VERSION`), so a later retro can tell which pipeline produced it.
+`Depends on:` is information for the PR planner; phases are still built one at a time, in their order.
 
 ```markdown
 # Implementation Plan: {Feature Name}
@@ -42,6 +43,9 @@ Omit if empty.
 ## Phase 1: {what this phase delivers}
 
 Covers: {the spec's criteria this phase completes, such as AC1, AC4 — or "groundwork for AC1"}
+
+Depends on: {each earlier phase whose code it uses or whose files it also changes, with the reason, such as
+"Phase 1 (uses `FooRepository`), Phase 2 (same file: `AppModule.kt`)" — or "none"}
 
 ### Files to modify
 - `path/to/ExistingFile.kt` — what changes
