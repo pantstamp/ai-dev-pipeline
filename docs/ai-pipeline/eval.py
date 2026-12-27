@@ -18,6 +18,7 @@ import datetime
 import json
 import os
 import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -818,8 +819,100 @@ def check_prices_date():
     return []
 
 
+# What the plugin's hook lets a pipeline agent run, and what it refuses.
+GUARD_ALLOWS = r"""
+git status --short
+git --no-pager log --oneline master..HEAD | head -20
+git -C ../app -c core.quotePath=false diff --stat HEAD 2>&1
+cd app && git diff master...HEAD -- src/Foo.kt > /tmp/before.patch
+git show HEAD:app/Foo.kt
+git branch
+git branch 2>/dev/null
+git branch -a --contains HEAD
+git branch --show-current
+git tag -l 'v*'
+git stash list
+git remote -v
+git config --get user.name
+git config user.name
+git worktree list
+git fetch --quiet origin master
+if git diff --quiet; then echo clean; fi
+echo "never run git reset --hard"
+echo 'then: git push --force'
+grep -rn "git checkout" docs; ls
+./gradlew :app:testDebugUnitTest assembleDebug
+./gradlew test --tests "*.CheckoutTest" # git checkout
+cat > notes.md <<'END'\nit's undone with\ngit checkout -- a.kt\nEND
+printf '%s' "$(git rev-parse HEAD)"
+mv app/Old.kt app/New.kt && rm app/Unused.kt
+find . -name "*.kt" -newer build.gradle.kts
+"""
+GUARD_REFUSES = r"""
+git checkout -- app/Foo.kt
+git checkout HEAD~1 app/Foo.kt
+git restore .
+git reset --hard
+git stash
+git stash pop
+git clean -fd
+git commit -am wip
+git commit --amend --no-edit
+git add app/Foo.kt
+git rebase master
+git merge master
+git push
+git push --force-with-lease origin x
+git pull
+git switch master
+git branch new-one
+git branch -D old
+git tag v1
+git tag -d v1
+git config user.name me
+git apply -R /tmp/before.patch
+git rm app/Foo.kt
+git worktree add ../x
+git fetch origin master:master
+git diff --output=app/Foo.kt
+git -C ../app --no-pager checkout .
+cd app && git status; git checkout .
+./gradlew test || git reset --hard HEAD
+ls\ngit stash
+GIT_DIR=.git git reset
+/usr/bin/git restore a.kt
+echo "$(git stash)"
+echo `git stash`
+bash -c "cd app && git checkout ."
+sudo -u me git clean -f
+git diff --name-only | xargs git checkout --
+if true; then git restore .; fi
+(git reset)
+git show HEAD:README.md > README.md
+"""
+
+
+def check_agent_guard():
+    """The plugin's hook refuses a git command that changes something, inside the pipeline's agents
+    only, and lets everything else run. A wrong refusal stops a phase, so both lists matter."""
+    script = PLUGIN / "hooks" / "agent-git-guard.py"
+    refused = runpy.run_path(str(script))["refused"]
+    problems = []
+    for commands, expected in ((GUARD_ALLOWS, False), (GUARD_REFUSES, True)):
+        for command in commands.strip().splitlines():
+            if bool(refused(command.replace("\\n", "\n"), str(REPO))) != expected:
+                problems.append(f"{script.relative_to(REPO)}: {'lets through' if expected else 'refuses'}: {command}")
+    for agent, code in (("ai-pipeline:phase-implementer", 2), ("Explore", 0), (None, 0)):
+        call = {"tool_name": "Bash", "tool_input": {"command": "git reset --hard"}, "cwd": str(REPO), "agent_type": agent}
+        run = subprocess.run([sys.executable, str(script)], input=json.dumps(call), capture_output=True, text=True)
+        if run.returncode != code:
+            problems.append(f"{script.relative_to(REPO)}: exit code {run.returncode} instead of {code} for agent {agent}")
+    return problems
+
+
 STATIC_CHECKS = (check_project_paths, check_config_names, check_project_config, check_lint_named_once,
-                 check_host_sections, check_plugin_manifest, check_plugin_scripts, check_prices_date)
+                 check_host_sections, check_plugin_manifest, check_plugin_scripts, check_agent_guard,
+                 check_prices_date)
 
 
 def static_problems():

@@ -61,6 +61,11 @@ never makes a decision the user owns: where it would need one, it stops and repo
 skill takes it to the user. A stage that is a conversation (an interview, an outline to agree,
 a finding to triage) stays in the skill.
 
+**Inside these agents, git may only read.** A hook (`hooks/agent-git-guard.py`) refuses the rest, because a
+command like `git checkout -- <file>` discards uncommitted work for good. It looks at the agent's name, so your
+own session is not affected. `eval.py check` holds the lists of commands it must allow and refuse; add a
+command there when it gets one wrong.
+
 Develop against the working copy with `claude --plugin-dir ./plugins/ai-pipeline`; run
 `/reload-plugins` after editing a skill or agent.
 

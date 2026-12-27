@@ -304,7 +304,8 @@ so it stays focused from the first phase to the PR, with no `/compact` or `/clea
 and no `/model` switch. Execution against a good plan does not need the heavier
 model.
 
-The agent works from PLAN.md alone. It never commits and never asks you anything.
+The agent works from PLAN.md alone. It never commits and never asks you anything. The plugin
+refuses any git command of its that would change something, so it cannot discard your uncommitted work.
 When the plan looks wrong it does not improvise: it stops with **`BLOCKED`** and a
 question, which Claude puts to you. Your answer, or your feedback on a finished
 phase, goes back to the same agent, which continues where it left off. If either
