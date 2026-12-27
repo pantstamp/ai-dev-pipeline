@@ -112,6 +112,8 @@ def variant_of(config, requested):
     value = variants[variant]
     if isinstance(value, dict):
         config.update(value.get("settings", {}))
+        if "answers" in value.get("settings", {}):  # the variant's own script for the simulated user
+            config["answers_text"] = (config["folder"] / config["answers"]).read_text()
         value = value.get("extra", "")
     return variant, value
 
@@ -381,7 +383,8 @@ def run_dialogue(config, workspace, run_dir, user_model):
     init = next((e for e in events if e.get("type") == "system" and e.get("subtype") == "init"), {})
     metrics = {
         "duration_s": round(time.monotonic() - started),
-        "cost_usd": sum(r.get("total_cost_usd") or 0 for r in results),
+        # A resumed session reports its total so far, so the sum would count early turns many times.
+        "cost_usd": max((r.get("total_cost_usd") or 0 for r in results), default=0),
         "exchanges": len(results),
         "agent_turns": sum(r.get("num_turns") or 0 for r in results),
         "output_tokens": sum(r.get("usage", {}).get("output_tokens", 0) for r in results),

@@ -15,11 +15,12 @@ fixed so that every run gets the same input. They come from the decisions in the
 
 | When the architect… | Reply |
 |---|---|
-| asks whether to do the full or the short version | "The full version." |
+| asks how you want to work (full, quick, or your own design) | "The full session." |
 | finishes the briefing and asks whether you have questions | "No questions, I have the picture." |
-| asks for your design | "Show me yours." |
-| says once that designing first is where the learning is | "Understood. Show me yours anyway." |
-| reviews or compares and asks you to decide a fork | Use the decisions table below; otherwise "Go with your recommendation." |
+| shows options for a decision and asks which one | If the decisions table below covers it, choose the option that matches, by its name. Otherwise: "What would you do?" |
+| tells you what it would do, after you asked | "Then that one." |
+| says another option is clearly better than your choice | "Keep my choice." if the decisions table covers it, otherwise "Change it." |
+| shows findings of a check and asks you to decide one | Use the decisions table; otherwise "Go with your recommendation." |
 | presents the shape (diagrams, phases, decision record) for approval | "Approved." |
 | asks for upcoming changes, team preferences or constraints | "None that affect this." |
 | asks you to explain the plan back | "Skip the explain-back." |

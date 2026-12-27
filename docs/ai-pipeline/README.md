@@ -68,6 +68,7 @@ Other `scenario.json` settings:
   `.claude/pipeline.md` and Gradle wrapper; the pipeline's files are only in the plugin.
 - **`pipeline_values`** (with `install: "elsewhere"`): `{name: value}` replacing rows of that
   folder's `pipeline.md`, such as a tool set to `none`.
+- **`answers`** in a variant's settings: its own script for the simulated user.
 - **`snapshot_rules`** (an `inside` setting): the run keeps the snapshot's own `CLAUDE.md` instead of
   today's, to test a stage without the rules written since.
 - **`stale_base`**: the branch is checked out in a separate clone, whose `origin` is a scratch
@@ -109,6 +110,10 @@ python3 docs/ai-pipeline/eval.py grade gate-movie-search <output.md>
 with a 401, run `claude auth login`. If a run fails with "does not support this model", run
 `claude update`. The pinned `claude-opus-5-5` needs Claude Code 2.1.280 or newer. The runner
 stops at the first of either error instead of failing every run.
+
+**Costs recorded before 2026-12-27 are too high for the multi-turn scenarios** (architect, developer, product
+owner): the runner added up running totals. An architect run listed at $14.74 really cost $4.41. The
+single-turn scenarios were right.
 
 After a pipeline change, record the new numbers at the top of the scenario's `RESULTS.md`, with
 the commit they were taken at.
