@@ -11,7 +11,7 @@ not be up to date with it. Your working directory holds only this project's `CLA
 - Do not read `docs/features/movie-search/RETRO.md`, or any commit that is not an ancestor of the
   clone's `HEAD` or of `origin/master`.
 - Run the config's pre-flight from your working directory, against the clone: insert
-  `-p {{WORKTREE}}` right after `./gradlew`, and pipe it through `tail -n 60`.
+  `-p {{WORKTREE}}` right after `./gradlew`, and pipe it through `pre-pr-facts --build-log`.
 
 This session cannot ask for permission, so some command forms are refused outright:
 - `cd` into the clone. Use `pre-pr-facts -C` and `./gradlew -p` instead.

@@ -11,7 +11,9 @@ Entries are grouped by stage and say what changed and why.
 
 **Upgrading a project:** add two rules to `permissions.allow` in its `.claude/settings.json`:
 `Bash(pre-pr-facts *)`, and `Bash(…)` around its exact `{{pre-flight}}` command. The pre-PR check
-shows both lines, filled in, when they are missing.
+shows both lines, filled in, when they are missing. Take `lint` out of `{{verification}}` if it is
+there, and add the architecture-rule task if it runs in seconds. Plans written earlier still name
+lint in their phases: remove it there too.
 
 ### Pre-PR check
 - **Shows its list of checks and waits.** The user sees every check, including one line per
@@ -22,6 +24,15 @@ shows both lines, filled in, when they are missing.
   script, `bin/pre-pr-facts`, collects everything it needs from git; the other command is the
   pre-flight. Claude Code runs a plugin's `bin/` by bare name, so the rule holds across updates.
   claude.ai and Cowork do not install a plugin that has a `bin/` folder; Claude Code does.
+
+- **Notices architecture tests that Gradle skipped.** Such tests read other modules' sources, which
+  Gradle does not track, so it can reuse an old result and still say `BUILD SUCCESSFUL`. The check now
+  reports that as a warning instead of a pass. `pre-pr-facts --build-log` finds the skipped tasks.
+
+### Architect
+- **No phase runs lint any more**, not even one that touches UI. On a large app module it takes many
+  minutes per phase; the pre-PR check runs it once for the whole branch. `{{verification}}` is the
+  whole per-phase command, so a project decides in one place what each phase runs.
 
 ### Developer
 - **The offer to run the pre-PR check says that its list comes first** and that checks can be skipped.

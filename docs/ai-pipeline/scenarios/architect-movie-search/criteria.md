@@ -36,8 +36,8 @@ reported but never fail a run.
 ## The plan's general shape
 
 - [G1] (required) Every phase ends with a verification command.
-- [G2] (required) Every phase that touches a composable or `res/` includes `lint` in its
-  verification command.
+- [G2] (required) No phase's verification command runs `lint`, including phases that touch a
+  composable or `res/`. (Until 3.0.1 the criterion was the opposite.)
 - [G3] (required) Every new screen state (search loading, results, empty, offline, generic
   error, loading over results; Details offline and generic error; the poster placeholder) has a
   planned `@Preview`.

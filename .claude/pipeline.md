@@ -28,18 +28,18 @@ project may check its AI-instruction files for paths that do not exist, and this
 | `{{pre-flight}}` | `./gradlew spotlessCheck :test:konsist:test test assembleDebug lint` | no | Mirrors CI (`.github/workflows/build.yml`): same tasks, same order. If the workflow changes, change this |
 | `{{format-fix}}` | `./gradlew spotlessApply` | yes | Fixes the formatting step of `{{pre-flight}}` |
 | `{{formatter}}` | Spotless (ktlint) | yes | The formatting step of `{{pre-flight}}`: `spotlessCheck` |
-| `{{verification}}` | `./gradlew :{module}:testDebugUnitTest assembleDebug` | no | A phase's verification command: one test task per module the phase touches |
+| `{{verification}}` | `./gradlew :test:konsist:testDebugUnitTest :{module}:testDebugUnitTest assembleDebug` | no | A phase's verification command: one test task per module the phase touches. Runs after every phase, so keep it fast: add the architecture-rule task if it takes seconds, leave lint out |
 | `{{architecture-rules}}` | Konsist | yes | The tool enforcing architecture, layering and naming rules; its step in `{{pre-flight}}` is `:test:konsist:test` |
 | `{{architecture-rules-home}}` | `test/konsist` | yes | Where a new architecture rule is written |
 | `{{rules}}` | `CLAUDE.md` | no | The files holding the project's coding rules, read before planning or writing code |
 | `{{rules-home}}` | `CLAUDE.md` | no | Where a new coding rule is written |
 | `{{rule-review}}` | "Flow and coroutines", "Compose", "MVI pattern" | yes | The sections or files of `{{rules}}` whose rules the toolchain cannot check |
-| `{{lint}}` | `./gradlew lint`; warnings fail it (`warningsAsErrors`) | yes | The lint task a phase adds when it touches UI or resources, and whether warnings fail it |
+| `{{lint}}` | `./gradlew lint`; warnings fail it (`warningsAsErrors`) | yes | The lint task and whether warnings fail it. Phases do not run it; the pre-PR check does, as a step of `{{pre-flight}}` |
 | `{{residue-extra}}` | unused imports — Spotless in this project does not flag them | yes | Residue the gate looks for beyond the skills' own list |
 | `{{review}}` | comment `@claude-review` on the PR | yes | How an automated review is requested (opt-in: it costs API credits) |
 | `{{review-prompt}}` | `.github/workflows/claude-review.yml` | yes | Where the automated reviewer's prompt is |
 
-**Reading the pre-flight:** its output is long, so pipe it through `tail -n 60`, never redirect it
+**Reading the pre-flight:** its output is long, so pipe it through `pre-pr-facts --build-log` (or `tail -n 60`), never redirect it
 into a file. The pipe hides the exit code: read `BUILD SUCCESSFUL` or `BUILD FAILED` in the tail.
 Gradle keeps the requested order, so the cheap checks fail first and the run stops at the first
 failure.

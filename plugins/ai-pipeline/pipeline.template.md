@@ -35,18 +35,18 @@ project may check its AI-instruction files for paths that do not exist, and this
 | `{{pre-flight}}` | **Fill in:** the CI checks as one command, in CI's order, e.g. `./gradlew spotlessCheck test assembleDebug lint` | no | Mirrors CI: same tasks, same order. If the CI workflow changes, change this |
 | `{{format-fix}}` | **Fill in:** e.g. `./gradlew spotlessApply`, or `none` | yes | Fixes the formatting step of `{{pre-flight}}` |
 | `{{formatter}}` | **Fill in:** e.g. Spotless (ktlint), or `none` | yes | The formatting step of `{{pre-flight}}` |
-| `{{verification}}` | **Fill in:** e.g. `./gradlew :{module}:testDebugUnitTest assembleDebug` (with flavours, the flavoured task) | no | A phase's verification command: one test task per module the phase touches |
+| `{{verification}}` | **Fill in:** e.g. `./gradlew :{module}:testDebugUnitTest assembleDebug` (with flavours, the flavoured task) | no | A phase's verification command: one test task per module the phase touches. Runs after every phase, so keep it fast: add the architecture-rule task if it takes seconds, leave lint out |
 | `{{architecture-rules}}` | **Fill in:** e.g. Konsist, ArchUnit, or `none` | yes | The tool enforcing architecture, layering and naming rules; it has a step in `{{pre-flight}}` |
 | `{{architecture-rules-home}}` | **Fill in:** the module or folder of those rules, or `none` | yes | Where a new architecture rule is written |
 | `{{rules}}` | **Fill in:** e.g. `CLAUDE.md`, or the files that hold the coding rules | no | The files holding the project's coding rules, read before planning or writing code |
 | `{{rules-home}}` | **Fill in:** e.g. `CLAUDE.md` | no | Where a new coding rule is written |
 | `{{rule-review}}` | **Fill in:** the sections or files of `{{rules}}` to review by hand, or `none` | yes | The sections or files of `{{rules}}` whose rules the toolchain cannot check |
-| `{{lint}}` | **Fill in:** e.g. `./gradlew lint`; say whether warnings fail it — or `none` | yes | The lint task a phase adds when it touches UI or resources, and whether warnings fail it |
+| `{{lint}}` | **Fill in:** e.g. `./gradlew lint`; say whether warnings fail it — or `none` | yes | The lint task and whether warnings fail it. Phases do not run it; the pre-PR check does, as a step of `{{pre-flight}}` |
 | `{{residue-extra}}` | **Fill in:** leftovers the project's tools do not flag, or `none` | yes | Residue the gate looks for beyond the skills' own list |
 | `{{review}}` | **Fill in:** how an automated review is requested, e.g. comment `@claude-review` on the PR — or `none` | yes | How an automated review is requested (opt-in: it costs API credits) |
 | `{{review-prompt}}` | **Fill in:** the file holding the reviewer's prompt, or `none` | yes | Where the automated reviewer's prompt is |
 
-**Reading the pre-flight:** its output is long, so pipe it through `tail -n 60`, never redirect it
+**Reading the pre-flight:** its output is long, so pipe it through `pre-pr-facts --build-log` (or `tail -n 60`), never redirect it
 into a file. The pipe hides the exit code: read `BUILD SUCCESSFUL` or `BUILD FAILED` in the tail.
 Gradle keeps the requested order, so the cheap checks fail first and the run stops at the first
 failure.

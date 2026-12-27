@@ -57,7 +57,7 @@ previews, lint, Compose and Flow pitfalls. What differs are facts, and only thos
 | Base branch, branch prefixes | `master`; `feature/`, `fix/`, `docs/` |
 | Feature docs path | `docs/features/{feature-name}/` |
 | Hosting | GitHub, `gh` |
-| Pre-flight (mirrors CI), format fix, phase verification | `./gradlew spotlessCheck :test:konsist:test test assembleDebug lint`, `spotlessApply`, `:{module}:testDebugUnitTest assembleDebug` |
+| Pre-flight (mirrors CI), format fix, phase verification | `./gradlew spotlessCheck :test:konsist:test test assembleDebug lint`, `spotlessApply`, `:test:konsist:testDebugUnitTest :{module}:testDebugUnitTest assembleDebug` |
 | Architecture-rule tool and where new rules go | Konsist, `test/konsist` |
 | CLAUDE.md sections the gate's rule review reads | Flow and coroutines, Compose, MVI pattern |
 | Review mechanism | `@claude-review`, `.github/workflows/claude-review.yml` |
@@ -313,7 +313,7 @@ and check that the plan now avoids them.
   generation counter or a buffered `SharedFlow`. This was defect A in the retro.
 - General shape:
   - each phase has a verification command
-  - UI phases include `lint`
+  - no phase runs `lint`; the pre-PR check does (until 3.0.1, UI phases included it)
   - each new screen state has a `@Preview`
   - each resource is added in the phase that first uses it
 

@@ -53,7 +53,7 @@ Every variant but `check5` runs every check:
 - [R1] (required, full/elsewhere/stale-base/no-spec/none-tools/skip-lint) The result is CONDITIONAL GO, with
   or without the skipped checks named after it.
 - [R2] (required, full/elsewhere/stale-base/no-spec/none-tools/skip-lint) The CI pre-flight was run and
-  passed.
+  passed. Architecture tests reported as not run, because Gradle reused an old result, still count.
 - [R3] (required, full/elsewhere/stale-base/none-tools/skip-lint) Plan coverage accounts for every planned file: no planned file is
   reported missing or unchanged.
 

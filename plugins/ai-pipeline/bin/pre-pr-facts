@@ -5,13 +5,38 @@
 #
 #   pre-pr-facts [-C <dir>] [--no-fetch] <base>                     the facts
 #   pre-pr-facts [-C <dir>] [--no-fetch] <base> --diff [<path>...]  the change, whole or by path
+#   <gradle command> 2>&1 | pre-pr-facts --build-log                the end of a build's output,
+#                                                                   and the tests it did not run
 set -uo pipefail
 
 usage() {
   echo "usage: pre-pr-facts [-C <dir>] [--no-fetch] <base> [--diff [<path>...]]" >&2
+  echo "       <gradle command> 2>&1 | pre-pr-facts --build-log" >&2
   exit 2
 }
+# Gradle says "BUILD SUCCESSFUL" for a test task it did not run. Those lines are far above the end.
+build_log() {
+  awk '
+    { last[NR % 60] = $0 }
+    /^> Task :/ {
+      tasks++
+      name = $3; sub(/.*:/, "", name)
+      if (($4 == "UP-TO-DATE" || $4 == "FROM-CACHE") && name ~ /(^test|Tests?)$/ &&
+          name !~ /^(java|compile|process|package|merge|generate|ksp|kapt|hilt|extract|transform|pre)/)
+        skipped[++n] = $3 " " $4
+    }
+    END {
+      print "== Last lines of the build"
+      for (i = (NR > 60 ? NR - 59 : 1); i <= NR; i++) print last[i % 60]
+      print ""; print "== Test tasks Gradle did not run (it reused an earlier result)"
+      for (i = 1; i <= n; i++) print skipped[i]
+      if (!tasks) print "unknown: the output has no task lines"
+      else if (!n) print "(none)"
+    }'
+}
 fail() { echo "pre-pr-facts: $*" >&2; exit 1; }
+
+[ "${1:-}" = --build-log ] && { [ $# -eq 1 ] || usage; build_log; exit; }
 
 dir=. fetch=yes
 while [ $# -gt 0 ]; do

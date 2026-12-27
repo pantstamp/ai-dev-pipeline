@@ -68,7 +68,7 @@ table; every cell where work is pending or running names its test:
 
 ### Verification
 ```bash
-{{verification}}        # add {{lint}} if UI or res/ changed (unless none)
+{{verification}}
 ```
 
 ## Phase 2: {what this phase delivers}
