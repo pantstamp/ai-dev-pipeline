@@ -69,12 +69,11 @@ table; every cell where work is pending or running names its test:
 | `Refresh` | ignored — `shouldIgnoreRefreshWhenIdle` | … | … | … | … |
 
 ### Verification
-```bash
-{{verification}}
-```
-
-## Phase 2: {what this phase delivers}
-(same structure)
+{date} · {verdict} · {N} findings — or "Skipped by the user", or "Not run" and why.
+- **Fixed** — {finding, in a few words}
+- **Decided by the user** — {finding: the choice}
+- **Overridden by the user** — {a finding that is true and stays as it is: why}
+- **Rejected** — {finding: what disproves it}
 
 ## Implementation Notes
 Cross-cutting concerns, gotchas, and anything a later phase depends on.

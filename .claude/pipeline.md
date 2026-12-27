@@ -23,6 +23,7 @@ project may check its AI-instruction files for paths that do not exist, and this
 | `{{fix-prefix}}` | `fix/` | no | Branch prefix for a `fix` change |
 | `{{retro-prefix}}` | `docs/` | no | Branch prefix for a retrospective |
 | `{{feature-docs}}` | `docs/features/{feature-name}` | no | Folder holding a feature's `SPEC.md`, `PLAN.md` and `RETRO.md` |
+| `{{pipeline-files}}` | `committed` | no | `committed`: SPEC.md, PLAN.md and RETRO.md are committed, and the PR links them. `private`: no pipeline file, and no mention of one, reaches git or the PR; they stay on this machine, hidden through `.git/info/exclude` |
 | `{{hosting}}` | GitHub, through the `gh` CLI | no | The code host. Supported: GitHub (`gh`) and GitLab (`glab`); the skills have steps for each. Any other value means stop and say so |
 | `{{issues}}` | GitHub issues (`gh`) | yes | Where the product owner reads an issue: GitHub issues (`gh`), GitLab issues (`glab`), `Jira (Atlassian connector)`, `Jira (acli)`, or `none` (the user pastes the text) |
 | `{{pre-flight}}` | `./gradlew spotlessCheck :test:konsist:test test assembleDebug lint` | no | Mirrors CI (`.github/workflows/build.yml`): same tasks, same order. If the workflow changes, change this |
@@ -33,6 +34,7 @@ project may check its AI-instruction files for paths that do not exist, and this
 | `{{architecture-rules-home}}` | `test/konsist` | yes | Where a new architecture rule is written |
 | `{{rules}}` | `CLAUDE.md` | no | The files holding the project's coding rules, read before planning or writing code |
 | `{{rules-home}}` | `CLAUDE.md` | no | Where a new coding rule is written |
+| `{{lessons}}` | `docs/features/LESSONS.md` | yes | The plan lessons from earlier features, read by the architect and the plan verifier, and looked after by review triage and the retrospective. An existing file keeps its style; a missing one is created when the first lesson comes. If git does not track it, it is treated as private. `none`: lessons go to the rules or stay in `RETRO.md` |
 | `{{rule-review}}` | "Flow and coroutines", "Compose", "MVI pattern" | yes | The sections or files of `{{rules}}` whose rules the toolchain cannot check |
 | `{{lint}}` | `./gradlew lint`; warnings fail it (`warningsAsErrors`) | yes | The lint task and whether warnings fail it. Phases do not run it; the pre-PR check does, as a step of `{{pre-flight}}` |
 | `{{residue-extra}}` | unused imports — Spotless in this project does not flag them | yes | Residue the gate looks for beyond the skills' own list |

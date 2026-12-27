@@ -60,7 +60,8 @@ project's command filled in:
 If either is in neither file, add a short note under the list: without them Claude Code asks for
 permission during the run; show the missing lines, and offer to add them to
 `.claude/settings.json`, which is committed, so the whole team gets them. Add them only when the
-user says yes to that. Starting the checks is not that yes. If both are there, say nothing.
+user says yes to that. If `{{pipeline-files}}` is `private`, offer `.claude/settings.local.json` instead,
+which stays on the user's machine. Starting the checks is not that yes. If both are there, say nothing.
 
 Then ask: "Start all of them, or skip some?" and **wait for the answer**, even when the user has
 already asked for the check. Any check can be skipped. Skipping a pre-flight step changes the
@@ -96,7 +97,7 @@ Limits on fixes (skip a tool whose value is `none`; it cannot fail):
 
 When the user reports a manual check (on a device, emulator or preview), record it in the next
 commit as a `Verified-manually:` trailer, as the developer skill does. The gate reads those
-from git.
+from git. If `{{pipeline-files}}` is `private`, add it to PLAN.md under `## Manual checks` instead.
 
 ### 5. Re-run
 

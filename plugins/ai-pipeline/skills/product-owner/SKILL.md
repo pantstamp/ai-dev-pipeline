@@ -45,6 +45,11 @@ If the working tree is dirty or another branch has unmerged work, stop and ask i
 carrying changes along. If the branch already exists, check it out and continue from what is
 on it.
 
+**If `{{pipeline-files}}` is `private`**, the pipeline's files never go into git. Run `pipeline-private`,
+which ships with this plugin. If it lists files git can see, show them, offer `pipeline-private hide`
+(it adds them to `.git/info/exclude`, which only this clone has), and write no SPEC.md before that is
+done. Files it says are already in git need the user's decision.
+
 ### 2. Read context
 
 - `{{rules}}` — conventions and constraints that affect feasibility
@@ -151,7 +156,8 @@ names, except in a fix's root cause. What the code taught you goes in as behavio
 never in the list can be opened"). A technical wish of the user's goes under Open Questions for the
 architect.
 
-Ask the user to review it. Apply requested changes. Once they approve, commit it:
+Ask the user to review it. Apply requested changes. Once they approve, commit it, unless `{{pipeline-files}}` is
+`private`: then it stays on disk, uncommitted.
 
 ```bash
 git add {{feature-docs}}/SPEC.md

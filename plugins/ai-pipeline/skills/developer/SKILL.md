@@ -32,6 +32,11 @@ guess it.
 
 Read `{{rules}}`, the PLAN.md, and the SPEC.md (for the *why*).
 
+**If `{{pipeline-files}}` is `private`**, the team sees this branch but not the pipeline. SPEC.md and
+PLAN.md are on disk, not in git. Never commit a pipeline file, and never mention one, a phase number,
+a criterion's number (`AC3`) or the pipeline in code, comments, commit messages or the PR: a reader
+could not look it up. Say what the change does instead.
+
 The product-owner and architect stages created the branch and committed SPEC.md and PLAN.md
 on it. Check it out:
 
@@ -43,6 +48,11 @@ If no such branch exists (earlier stages were skipped), create it from an up-to-
 the prefix matching the change type: `git fetch origin {{base}}`, then branch from
 `origin/{{base}}`. Tell the user the branch and the phase you're
 starting from. When resuming, `git log --oneline {{base}}..HEAD` shows which phases are done.
+
+**Was the plan verified?** Look for `## Verification` in PLAN.md. If it is missing, or says that the
+verification was skipped or not run, say so once before phase 1: the plan is built exactly as written,
+so its mistakes will be too. Offer to have the `ai-pipeline:architect` skill verify it now, or to go on. It
+is the user's choice, and not asked again for later phases or when resuming.
 
 ### 2. For each phase
 
@@ -100,6 +110,10 @@ git commit -m "{type}({feature-name}): {phase title from the plan}" \
   -m "Verified-manually: {AC7: }{what was checked} ({device, emulator or preview})"
 ```
 
+**If `{{pipeline-files}}` is `private`**, leave the trailers out. Add the checks to PLAN.md under
+`## Manual checks` instead, one line each (`- AC7: {what was checked} ({where}, {date})`); the gate reads
+them there.
+
 Per-phase commits give each checkpoint a rollback point, let a resumed session see progress in
 `git log`, and give the pre-PR gate a real diff to check.
 
@@ -121,6 +135,16 @@ and can skip any check." If the user agrees, hand off to the **ai-pipeline:pre-p
 
 - **If the gate was skipped**, run its Part 2 pre-flight command (`{{pre-flight}}`) first. It mirrors CI; skipping the gate should not mean pushing a branch CI rejects.
 - **Always**, unless `{{format-fix}}` is `none`, run it and commit any files it reformatted.
+
+**If `{{pipeline-files}}` is `private`**, leave out the References section and every mention of the
+pipeline, the spec, the plan, phases and criteria: name each group of changes by what it does, and
+each open check by what to look at. Save the text to a file outside the repository and run
+`pipeline-private check --text {file}` before the push. It looks through the branch's files, commits
+and messages, and the text. If it finds something, do not push: show it, and settle it with the user.
+Rewriting commits needs their yes.
+
+**Findings the user overrode** (in the plan's `## Verification`) go into the Summary, each as the decision
+and its reason, so a reviewer does not have to raise it again.
 
 Then push and open the PR, the host's way (`{{hosting}}`). Use the plan's phase titles as the
 structure of the description, not a fixed list of layers.

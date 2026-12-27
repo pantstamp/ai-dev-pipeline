@@ -30,6 +30,7 @@ project may check its AI-instruction files for paths that do not exist, and this
 | `{{fix-prefix}}` | **Fill in:** e.g. `fix/` | no | Branch prefix for a `fix` change |
 | `{{retro-prefix}}` | **Fill in:** e.g. `docs/` | no | Branch prefix for a retrospective |
 | `{{feature-docs}}` | **Fill in:** e.g. `docs/features/{feature-name}` | no | Folder holding a feature's `SPEC.md`, `PLAN.md` and `RETRO.md` |
+| `{{pipeline-files}}` | **Fill in:** `committed`, or `private` if the team does not use the pipeline | no | `committed`: SPEC.md, PLAN.md and RETRO.md are committed, and the PR links them. `private`: no pipeline file, and no mention of one, reaches git or the PR; they stay on this machine, hidden through `.git/info/exclude` |
 | `{{hosting}}` | **Fill in:** GitHub, through the `gh` CLI — or — GitLab, through the `glab` CLI | no | The code host. Supported: GitHub (`gh`) and GitLab (`glab`); the skills have steps for each. Any other value means stop and say so |
 | `{{issues}}` | **Fill in:** GitHub issues (`gh`), GitLab issues (`glab`), Jira (Atlassian connector), Jira (acli), or `none` | yes | Where the product owner reads an issue: GitHub issues (`gh`), GitLab issues (`glab`), `Jira (Atlassian connector)`, `Jira (acli)`, or `none` (the user pastes the text) |
 | `{{pre-flight}}` | **Fill in:** the CI checks as one command, in CI's order, e.g. `./gradlew spotlessCheck test assembleDebug lint` | no | Mirrors CI: same tasks, same order. If the CI workflow changes, change this |
@@ -40,6 +41,7 @@ project may check its AI-instruction files for paths that do not exist, and this
 | `{{architecture-rules-home}}` | **Fill in:** the module or folder of those rules, or `none` | yes | Where a new architecture rule is written |
 | `{{rules}}` | **Fill in:** e.g. `CLAUDE.md`, or the files that hold the coding rules | no | The files holding the project's coding rules, read before planning or writing code |
 | `{{rules-home}}` | **Fill in:** e.g. `CLAUDE.md` | no | Where a new coding rule is written |
+| `{{lessons}}` | **Fill in:** e.g. `docs/features/LESSONS.md`, or `none` | yes | The plan lessons from earlier features, read by the architect and the plan verifier, and looked after by review triage and the retrospective. An existing file keeps its style; a missing one is created when the first lesson comes. If git does not track it, it is treated as private. `none`: lessons go to the rules or stay in `RETRO.md` |
 | `{{rule-review}}` | **Fill in:** the sections or files of `{{rules}}` to review by hand, or `none` | yes | The sections or files of `{{rules}}` whose rules the toolchain cannot check |
 | `{{lint}}` | **Fill in:** e.g. `./gradlew lint`; say whether warnings fail it — or `none` | yes | The lint task and whether warnings fail it. Phases do not run it; the pre-PR check does, as a step of `{{pre-flight}}` |
 | `{{residue-extra}}` | **Fill in:** leftovers the project's tools do not flag, or `none` | yes | Residue the gate looks for beyond the skills' own list |

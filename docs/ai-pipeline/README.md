@@ -68,6 +68,8 @@ Other `scenario.json` settings:
   `.claude/pipeline.md` and Gradle wrapper; the pipeline's files are only in the plugin.
 - **`pipeline_values`** (with `install: "elsewhere"`): `{name: value}` replacing rows of that
   folder's `pipeline.md`, such as a tool set to `none`.
+- **`snapshot_rules`** (an `inside` setting): the run keeps the snapshot's own `CLAUDE.md` instead of
+  today's, to test a stage without the rules written since.
 - **`stale_base`**: the branch is checked out in a separate clone, whose `origin` is a scratch
   bare repository holding only the base branch at `base`. The clone's own base branch is left at
   this older commit, and it has no `origin/<base>` until it fetches.
@@ -128,6 +130,7 @@ different model are not comparable.
 | 2 | Architect | [`architect-movie-search`](scenarios/architect-movie-search/) | not run | 2 of 3 (E6) | 1 of 3 (E6 twice) |
 | 3 | Developer | [`developer-dry-run`](scenarios/developer-dry-run/) | PASS | PASS, 3 of 3 | — |
 | 4 | Product owner | [`product-owner-movie-search`](scenarios/product-owner-movie-search/) | PASS | 4 of 6 (P6) | 3 of 3 |
+| 5 | Plan verifier | [`plan-verifier-movie-search`](scenarios/plan-verifier-movie-search/), [`plan-verifier-parity`](scenarios/plan-verifier-parity/) | new since 3.0.1 | — | — |
 
 **A release passes when no scenario is worse than the previous release, run the same day.** 3 of 3
 everywhere was the bar until 2026-10-20, when the released 2.0.0 scored 1 of 3 on the architect:

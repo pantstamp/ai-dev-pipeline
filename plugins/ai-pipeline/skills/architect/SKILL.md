@@ -5,7 +5,8 @@ description: >
   that another agent can execute without further context: briefs the user on the code the
   feature touches with a current-state diagram, has the user propose their own design first,
   reviews it honestly against best practice and the codebase, then writes buildable,
-  dependency-ordered phases with files, signatures, tests and a verification command each.
+  dependency-ordered phases with files, signatures, tests and a verification command each, and has
+  an independent agent verify the plan.
   Use when the user wants an implementation plan, a technical design, a PLAN.md, or a feature
   broken into phases.
 ---
@@ -55,7 +56,8 @@ stale while the detail changes.
 
 #### 1. Read the context — and judge it
 
-Read in order: `{{rules}}`, the SPEC.md, the architecture docs in `docs/`, then the code the
+Read in order: `{{rules}}`, the lessons of earlier features in `{{lessons}}` (unless `none` or not
+there yet), the SPEC.md, the architecture docs in `docs/`, then the code the
 feature touches (module structure, navigation, database, DI, and the closest existing
 equivalent of what you are building).
 
@@ -229,20 +231,57 @@ Spend the effort on what the build can't check:
 
 If an answer is uncomfortable, change the plan or raise it as an open question.
 
-#### 7. Walk through it, then have the user explain it back
+#### 7. Have it verified
+
+Save the plan to `{{feature-docs}}/PLAN.md`, not committed yet. If `{{pipeline-files}}` is `private`, first run
+`pipeline-private` (it ships with this plugin) and settle what it reports with the user, offering
+`pipeline-private hide`.
+
+Then spawn the `ai-pipeline:plan-verifier` agent in the foreground. Give it the feature name and nothing
+else: no summary, no reasons, no doubts of yours. It judges the plan without having heard the design,
+and that is what it is for. Do this for every plan. Only when the user chose the short version, ask
+whether to skip it.
+
+Check each finding against the code yourself, then settle it:
+
+- **A clear mistake** — one sensible fix, which changes no decision the user agreed and nothing the spec
+  asks for. Fix it in the plan.
+- **A design choice** — anything else, whatever the agent called it. Take these to the user, majors
+  first, one per message: the finding, the options with what each costs, and your recommendation. Wait
+  for the answer. Nits can go together in one message.
+- **Not true** — say what in the code or the plan disproves it. A finding you merely dislike is not in
+  this group.
+
+**REDESIGN NEEDED** is never patched with small fixes: take it to the user first, and go back to step 5 if
+they agree.
+
+**A second round** only when a major finding was fixed or the design changed: spawn the agent once more
+with the feature name, the parts that changed, and the rejected findings with their reasons. There is no
+third; what is still open goes to the user.
+
+Then show the user everything that happened, so no fix is silent: **Fixed** (what the plan said, what it
+says now), **You decided**, and **Rejected** (why). Record it, shorter, in the plan's `## Verification`
+section. If the user skipped it, or the agent could not run, write that there instead. Your own checks
+above do not replace it.
+
+**When a lesson led to a finding that was accepted**, raise its count in `{{lessons}}`: the `Helped` column,
+or `(helped: 1)` at the end of its line if the file has no such column. Change nothing else in that file.
+Name the lesson in the plan only if git tracks the lessons file; otherwise it is private.
+
+#### 8. Walk through it, then have the user explain it back
 
 Walk through the plan phase by phase in plain words, then let them read the detail. Ask for
 what the codebase can't tell you: upcoming changes, team preferences, constraints. Iterate
-until they are satisfied.
+until they are satisfied. If their changes touch more than wording, offer another verification.
 
 Then ask the user to explain the plan back in their own words, as they would to a teammate.
 Point out anything that differs from what is written or that they left out — gaps are in the
 plan's clarity as often as in their understanding, so fix the plan where it is the cause. This
 is the default; the user may skip it.
 
-#### 8. Save and commit PLAN.md
+#### 9. Commit PLAN.md
 
-Save to `{{feature-docs}}/PLAN.md`, then commit it on the feature branch:
+Commit it on the feature branch, unless `{{pipeline-files}}` is `private`: then leave it uncommitted.
 
 ```bash
 git add {{feature-docs}}/PLAN.md

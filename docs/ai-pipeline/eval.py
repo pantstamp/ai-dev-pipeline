@@ -157,7 +157,8 @@ def setup(config, run_dir, extra):
         # it. Committed, so the run starts from a clean tree.
         shutil.rmtree(worktree / ".claude", ignore_errors=True)
         copy_tracked(".claude", worktree)
-        shutil.copy2(REPO / "CLAUDE.md", worktree / "CLAUDE.md")
+        if not config.get("snapshot_rules"):  # else the project's rules stay as the snapshot has them
+            shutil.copy2(REPO / "CLAUDE.md", worktree / "CLAUDE.md")
         git("add", "-A", "-f", ".claude", "CLAUDE.md", cwd=worktree)
     for target, source in config.get("seed_files", {}).items():
         # Inputs the run starts from (a plan to execute), committed like an earlier stage would.

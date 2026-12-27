@@ -1,0 +1,20 @@
+{
+  "description": "Plan verifier: does it find the defects PR #32's original plan is known to hold?",
+  "stage": "plan-verifier",
+  "snapshot": "2ca290e",
+  "mode": "inside",
+  "agent": "ai-pipeline:plan-verifier",
+  "tools": "Read,Grep,Glob",
+  "allowed_tools": ["Read", "Grep", "Glob"],
+  "read_only": true,
+  "runs": 3,
+  "timeout_minutes": 20,
+  "variants": {
+    "full": "",
+    "old-rules": {
+      "extra": "",
+      "settings": {"snapshot_rules": true}
+    }
+  },
+  "default_variant": "full"
+}
