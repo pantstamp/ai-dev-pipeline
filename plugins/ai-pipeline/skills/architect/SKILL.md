@@ -242,7 +242,9 @@ is the default; the user may skip it.
 
 #### 8. Save and commit PLAN.md
 
-Save to `{{feature-docs}}/PLAN.md`, then commit it on the feature branch:
+Save to `{{feature-docs}}/PLAN.md`, then commit it on the feature branch, unless `{{pipeline-files}}` is
+`private`: then leave it uncommitted, after `pipeline-private` (it ships with this plugin) says it is
+hidden from git.
 
 ```bash
 git add {{feature-docs}}/PLAN.md

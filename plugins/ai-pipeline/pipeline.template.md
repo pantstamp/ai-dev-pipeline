@@ -30,6 +30,7 @@ project may check its AI-instruction files for paths that do not exist, and this
 | `{{fix-prefix}}` | **Fill in:** e.g. `fix/` | no | Branch prefix for a `fix` change |
 | `{{retro-prefix}}` | **Fill in:** e.g. `docs/` | no | Branch prefix for a retrospective |
 | `{{feature-docs}}` | **Fill in:** e.g. `docs/features/{feature-name}` | no | Folder holding a feature's `SPEC.md`, `PLAN.md` and `RETRO.md` |
+| `{{pipeline-files}}` | **Fill in:** `committed`, or `private` if the team does not use the pipeline | no | `committed`: SPEC.md, PLAN.md and RETRO.md are committed, and the PR links them. `private`: no pipeline file, and no mention of one, reaches git or the PR; they stay on this machine, hidden through `.git/info/exclude` |
 | `{{hosting}}` | **Fill in:** GitHub, through the `gh` CLI — or — GitLab, through the `glab` CLI | no | The code host. Supported: GitHub (`gh`) and GitLab (`glab`); the skills have steps for each. Any other value means stop and say so |
 | `{{issues}}` | **Fill in:** GitHub issues (`gh`), GitLab issues (`glab`), Jira (Atlassian connector), Jira (acli), or `none` | yes | Where the product owner reads an issue: GitHub issues (`gh`), GitLab issues (`glab`), `Jira (Atlassian connector)`, `Jira (acli)`, or `none` (the user pastes the text) |
 | `{{pre-flight}}` | **Fill in:** the CI checks as one command, in CI's order, e.g. `./gradlew spotlessCheck test assembleDebug lint` | no | Mirrors CI: same tasks, same order. If the CI workflow changes, change this |

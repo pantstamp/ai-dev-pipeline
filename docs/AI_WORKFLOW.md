@@ -498,6 +498,29 @@ baseline numbers a future retrospective is compared against.
 
 ---
 
+## Using it on your own, in a team that does not
+
+Set `{{pipeline-files}}` to `private` in `.claude/pipeline.md`. The pipeline then leaves no trace in the
+repository or the PR:
+
+- `SPEC.md`, `PLAN.md`, `RETRO.md` and the pipeline's own settings are never committed. They are listed in
+  `.git/info/exclude`, which works like `.gitignore` but exists only in your clone.
+- Commits, PR texts and review replies describe the work, never the plan or a criterion's number.
+- What you checked by hand is kept in `PLAN.md`, not in commit messages.
+- The retrospective opens no PR. It words its rules as proposals you can take to the team.
+
+Install the plugin for yourself too: `claude plugin install ai-pipeline@ai-pipeline --scope user`, and the
+same for `claude plugin marketplace add`, so nothing is written to the shared `.claude/settings.json`.
+
+`pipeline-private` shows which pipeline files git can see, `pipeline-private hide` hides them, and
+`pipeline-private check` looks through the branch before a push.
+
+**Private files have one copy.** `git clean -fdx` deletes them, and a new clone or worktree does not have
+them. Keep a backup where your company allows it. When the team adopts the pipeline, set the value to
+`committed`, remove the lines from `.git/info/exclude`, and commit the files.
+
+---
+
 ## Any time — What did it cost?
 
 ```

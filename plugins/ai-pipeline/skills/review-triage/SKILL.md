@@ -101,6 +101,9 @@ from another project. Without it, write short,
 plain and friendly, and say once, at the first draft, that they can give you a few of their own
 replies to start one.
 
+If `{{pipeline-files}}` is `private`, no draft and no commit message mentions the pipeline, SPEC.md,
+PLAN.md or a criterion's number: the reviewer cannot see them.
+
 Show one draft per message: the location, the comment it answers in one line, and the draft in a
 code block, exactly as it would be posted. Ask: post it, edit it, or no reply?
 - **Edited** — if the user gave the full new text, that is the approved text. If they described a

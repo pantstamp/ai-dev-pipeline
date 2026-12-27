@@ -96,7 +96,7 @@ Check 1.
 
 First collect the manual verification the user did at the developer checkpoints. It is
 recorded as `Verified-manually:` trailers in the branch's commit messages, which `pre-pr-facts`
-lists.
+lists. If `{{pipeline-files}}` is `private`, it is in PLAN.md under `## Manual checks` instead.
 
 Name each criterion by its number in the spec (`AC3`); in a spec without numbers, by its order.
 

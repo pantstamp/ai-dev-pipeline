@@ -39,6 +39,9 @@ git checkout {{base}} && git pull --ff-only
 git checkout -b {{retro-prefix}}{feature-name}-retro
 ```
 
+**If `{{pipeline-files}}` is `private`**, create no branch, and commit and push nothing in this skill.
+RETRO.md is saved on disk only.
+
 ### 2. Gather
 
 - Inline review comments — path, line, severity, suggestion, and whether a reply says it was
@@ -143,3 +146,8 @@ The metrics table, and the target for the next feature.
 
 Present the recommended changes and ask which to apply. Apply the approved ones in the files
 they belong to, commit them with RETRO.md, and open a docs PR.
+
+**If `{{pipeline-files}}` is `private`**, open no PR and leave the project's shared files alone
+(`{{rules-home}}`, `{{architecture-rules-home}}`, `{{review-prompt}}`). Under `## Recommended changes`, word
+each approved one as a proposal the user can take to the team as it stands: the rule, the problem it
+prevents and an example from the merged code, with no mention of the pipeline.

@@ -28,6 +28,9 @@ report it can check.
   (see below).
 - **Never improvise around the plan.** The plan was agreed with the user; a silent change is an
   unreviewed design decision. If something in it looks wrong, return `BLOCKED`.
+- **If `{{pipeline-files}}` is `private`**, nothing you write into the project mentions the plan, the spec,
+  a phase or a criterion's number (`AC3`): the team cannot see them. Leave such words out even when
+  the plan's own code block has them, and list that in the report.
 - **No device or emulator checks.** Behaviour on a device is the user's to check at the
   checkpoint.
 - **Report honestly**: failures with their output, deviations with their reason. The skill

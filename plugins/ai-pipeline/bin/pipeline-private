@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Keeps the pipeline's own files out of git, in a project that sets {{pipeline-files}} to `private`.
+
+  pipeline-private                      which pipeline files git can see
+  pipeline-private hide                 list them in .git/info/exclude, which only this clone has
+  pipeline-private check [--text FILE]  before a push: is anything of the pipeline in this branch's
+                                        files, commits or messages, or in a PR text saved in FILE?
+
+`hide` adds lines to .git/info/exclude and changes nothing else; the other two change nothing. None
+of them uses the network. Exit code: 0 all private, 1 something is visible, 2 it could not check.
+"""
+import argparse
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+CONFIG = ".claude/pipeline.md"
+# The files a stage writes for one feature, and the ones it keeps for the project.
+FEATURE_FILES = ("SPEC.md", "PLAN.md", "RETRO.md")
+PROJECT_FILES = (CONFIG, ".claude/pipeline-prices.json", ".claude/settings.local.json")
+HEADER = "# ai-pipeline: private to this clone"
+# Words that point a reader to a file or a number they cannot see.
+WORDS = r"\b(?:SPEC|PLAN|RETRO|LESSONS)\.md\b|\bVerified-manually:|\bAC\d+\b|\bai-pipeline\b"
+
+
+def stop(message):
+    print(f"pipeline-private: {message}", file=sys.stderr)
+    sys.exit(2)
+
+
+def git(*args, may_fail=False):
+    result = subprocess.run(["git", "-c", "core.quotePath=false", *args], capture_output=True, text=True)
+    if result.returncode and not may_fail:
+        stop(result.stderr.strip() or f"git {args[0]} failed")
+    return result.stdout if result.returncode == 0 else ""
+
+
+def config(root):
+    path = root / CONFIG
+    if not path.is_file():
+        stop(f"{CONFIG} is missing")
+    rows = re.findall(r"^\| `\{\{([a-z-]+)\}\}` \| (.*?) \| (?:yes|no) \| ", path.read_text(), re.M)
+    return {name: value.strip().strip("`") for name, value in rows}
+
+
+def patterns(values):
+    """Exclude patterns, from the repository's root."""
+    docs = values.get("feature-docs") or stop("{{feature-docs}} is missing in " + CONFIG)
+    folder = re.sub(r"\{[^}]*\}", "*", docs).strip("/")
+    found = [f"/{folder}/{name}" for name in FEATURE_FILES] + [f"/{name}" for name in PROJECT_FILES]
+    lessons = values.get("lessons", "none")
+    if lessons != "none" and not lessons.startswith(("~", "/")):  # else it is outside the repository
+        found.append("/" + lessons)
+    return found
+
+
+def visible(names):
+    """(patterns git does not ignore, files git already tracks)."""
+    open_ones = [p for p in names if subprocess.run(
+        ["git", "check-ignore", "-q", "--no-index", p[1:].replace("*", "any-feature")]).returncode]
+    tracked = git("ls-files", "--", *[f":(glob){p[1:]}" for p in names]).splitlines()
+    return open_ones, tracked
+
+
+def hide(names):
+    open_ones, tracked = visible(names)
+    if open_ones:
+        path = Path(git("rev-parse", "--git-path", "info/exclude").strip())
+        path.parent.mkdir(parents=True, exist_ok=True)
+        text = path.read_text() if path.is_file() else ""
+        if text and not text.endswith("\n"):
+            text += "\n"
+        if HEADER not in text:
+            text += HEADER + "\n"
+        path.write_text(text + "".join(p + "\n" for p in open_ones))
+        print("Now hidden from git in this clone:\n" + "\n".join(f"  {p[1:]}" for p in open_ones))
+    else:
+        print("Every pipeline file was already hidden.")
+    return report_tracked(tracked)
+
+
+def report_tracked(tracked):
+    if tracked:
+        print("ALREADY IN GIT, so hiding does not work for them:\n" + "\n".join(f"  {t}" for t in tracked))
+    return bool(tracked)
+
+
+def mentions(text, lessons):
+    words = re.compile(WORDS + (rf"|\b{re.escape(Path(lessons).name)}" if lessons not in (None, "none") else ""))
+    return [f"{number}: {line.strip()[:160]}" for number, line in enumerate(text.splitlines(), 1) if words.search(line)]
+
+
+def check(names, values, text_file):
+    found = False
+
+    def show(title, lines):
+        nonlocal found
+        if lines:
+            found = True
+            print(f"{title}:\n" + "\n".join(f"  {line}" for line in lines))
+
+    open_ones, tracked = visible(names)
+    show("NOT HIDDEN, so `git add` could pick them up (run `pipeline-private hide`)", [p[1:] for p in open_ones])
+    show("TRACKED BY GIT", tracked)
+    base = values.get("base") or stop("{{base}} is missing in " + CONFIG)
+    start = next((ref for ref in (f"origin/{base}", base) if git("rev-parse", "--verify", "-q", ref, may_fail=True)), None)
+    if not start:
+        stop(f"no branch named {base}")
+    globs = [f":(glob){p[1:]}" for p in names]
+    show("IN THIS BRANCH'S COMMITS, even if removed later",
+         git("log", "--format=%h %s", f"{start}..HEAD", "--", *globs).splitlines())
+    lessons = values.get("lessons")
+    messages = []
+    for commit in git("rev-list", f"{start}..HEAD").split():
+        messages += [f"{commit[:8]} {hit.split(': ', 1)[1]}"
+                     for hit in mentions(git("log", "-1", "--format=%B", commit), lessons)]
+    show("NAMED IN COMMIT MESSAGES", messages)
+    merge_base = git("merge-base", start, "HEAD").strip()
+    added, name = [], ""
+    for line in git("diff", "-U0", "--no-ext-diff", "--no-textconv", "--no-color", merge_base).splitlines():
+        if line.startswith("+++ "):
+            name = line[6:].rstrip("\t")
+        elif line.startswith("+") and mentions(line[1:], lessons):
+            added.append(f"{name}: {line[1:].strip()[:140]}")
+    show("NAMED IN ADDED LINES (may be innocent; look)", added)
+    if text_file:
+        try:
+            show(f"NAMED IN {text_file}", mentions(Path(text_file).read_text(), lessons))
+        except OSError as error:
+            stop(str(error))
+    if not found:
+        print("Nothing of the pipeline is visible.")
+    return found
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="pipeline-private", description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("action", nargs="?", choices=("status", "hide", "check"), default="status")
+    parser.add_argument("--text", metavar="FILE", help="with check: a PR text to look through")
+    args = parser.parse_args()
+    root = Path(git("rev-parse", "--show-toplevel").strip())
+    text = os.path.abspath(args.text) if args.text else None
+    os.chdir(root)
+    values = config(root)
+    mode = values.get("pipeline-files")
+    if mode not in ("private", "committed"):
+        stop("{{pipeline-files}} must be `committed` or `private` in " + CONFIG)
+    if mode == "committed":
+        print("This project commits its pipeline files; there is nothing to hide.")
+        return 0
+    names = patterns(values)
+    if args.action == "hide":
+        return int(hide(names))
+    if args.action == "check":
+        return int(check(names, values, text))
+    open_ones, tracked = visible(names)
+    if open_ones:
+        print("Git can see these:\n" + "\n".join(f"  {p[1:]}" for p in open_ones))
+    seen = report_tracked(tracked)
+    if not open_ones and not seen:
+        print("Every pipeline file is hidden from git.")
+    return int(bool(open_ones) or seen)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

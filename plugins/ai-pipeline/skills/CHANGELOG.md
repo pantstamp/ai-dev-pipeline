@@ -13,7 +13,17 @@ Entries are grouped by stage and say what changed and why.
 `Bash(pre-pr-facts *)`, and `Bash(…)` around its exact `{{pre-flight}}` command. The pre-PR check
 shows both lines, filled in, when they are missing. Take `lint` out of `{{verification}}` if it is
 there, and add the architecture-rule task if it runs in seconds. Plans written earlier still name
-lint in their phases: remove it there too. `{{issues}}` can now be Jira; no other name changed.
+lint in their phases: remove it there too. `{{issues}}` can now be Jira. **Add the new name `{{pipeline-files}}`**: `committed` keeps everything as it
+was. Without it a stage that needs it stops and says so.
+
+### All stages
+- **Private mode**, for someone who uses the pipeline in a project whose team does not. The new required
+  name `{{pipeline-files}}` in `.claude/pipeline.md` is `committed` (as until now) or `private`. In private
+  mode no SPEC, PLAN, RETRO or pipeline setting is committed, and commits, PRs and replies never mention
+  them; manual checks are kept in PLAN.md instead of commit trailers; the retrospective opens no PR and
+  words its rules as proposals for the team. The new `bin/pipeline-private` hides the files through
+  `.git/info/exclude` and checks a branch and its PR text before the push. To skip its prompt, allow
+  `Bash(pipeline-private *)` in `.claude/settings.local.json`.
 
 ### Pre-PR check
 - **Shows its list of checks and waits.** The user sees every check, including one line per
