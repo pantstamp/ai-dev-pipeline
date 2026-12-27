@@ -3,19 +3,39 @@
 One version for the whole pipeline: the `ai-pipeline` plugin's `skills/` and `agents/` (until
 2.1.0, `.claude/skills/` and `.claude/agents/`), the shape of `.claude/pipeline.md` and the
 pipeline sections of `CLAUDE.md`. Each release is tagged
-`pipeline-vX.Y.Z` and passes the golden scenarios in `docs/ai-pipeline/` first. How to version and release: [`README.md`](README.md#versions).
+`pipeline-vX.Y.Z` and its entry says how it was checked against the golden scenarios in `docs/ai-pipeline/`. How to version and release: [`README.md`](README.md#versions).
 
 Entries are grouped by stage and say what changed and why.
 
-## Unreleased
+## 4.0.0 — 2026-12-27
 
-**Upgrading a project:** add two rules to `permissions.allow` in its `.claude/settings.json`:
-`Bash(pre-pr-facts *)`, and `Bash(…)` around its exact `{{pre-flight}}` command. The pre-PR check
-shows both lines, filled in, when they are missing. Take `lint` out of `{{verification}}` if it is
-there, and add the architecture-rule task if it runs in seconds. Plans written earlier still name
-lint in their phases: remove it there too. `{{issues}}` can now be Jira. **Add the new name `{{pipeline-files}}`**: `committed` keeps everything as it
-was. **Add the new name `{{lessons}}`**: a path such as `docs/features/LESSONS.md`, an existing file of
-yours, or `none`. **Add the new name `{{good-examples}}`**: features worth copying, or `none`. **Add the new name `{{pr-size}}`**, such as `500`. Without them a stage that needs one stops and says so.
+The next version: private mode, a verified plan, a PR planner, a quick fix, Jira, a cost report and the
+plugin's first hook. **Major**, because a project must add four names to its `.claude/pipeline.md`.
+
+**Released on a short check, not on the full rule** (suite README, "Status"), a choice made for this release:
+one run per scenario, with no same-day comparison with 3.0.1.
+- **On exactly these files**, each passed 1 of 1: the pre-PR check (`elsewhere`), the developer and the product owner.
+- **Earlier the same day, before later edits to their files**, each passed 1 of 1: the architect (`full`,
+  `quick`), the plan verifier (`full`, `parity`) and the pre-PR check (`full`, `skip-lint`).
+- **Not met:** the plan verifier's `old-rules` variant found 2 of 6 known defects; its bar was three. It has
+  been a measurement, not a requirement, since that run.
+- **No scenario** covers the PR planner, the quick fix, the retrospective, review triage or the cost report. The
+  first two and the hook were tried in small throwaway projects.
+- **Not tried** on a real feature from start to finish.
+
+**Upgrading a project:**
+1. Add four names to its `.claude/pipeline.md`. Without them a stage that needs one stops and says so.
+   - `{{pipeline-files}}`: `committed` keeps everything as it was; `private` keeps it out of git.
+   - `{{lessons}}`: a path such as `docs/features/LESSONS.md`, an existing file of yours, or `none`.
+   - `{{good-examples}}`: features worth copying, or `none`.
+   - `{{pr-size}}`: such as `500`.
+2. Add two rules to `permissions.allow` in its `.claude/settings.json`: `Bash(pre-pr-facts *)`, and `Bash(…)`
+   around its exact `{{pre-flight}}` command. The pre-PR check shows both lines, filled in, when they are missing.
+3. Take `lint` out of `{{verification}}` if it is there, and add the architecture-rule task if it runs in
+   seconds. Plans written earlier still name lint in their phases: remove it there too.
+4. Move `ref` to `pipeline-v4.0.0`, then run the two update commands (`docs/AI_PIPELINE_ROADMAP.md` §2).
+
+`{{issues}}` can now be Jira.
 
 ### All stages
 - **Private mode**, for someone who uses the pipeline in a project whose team does not. The new required

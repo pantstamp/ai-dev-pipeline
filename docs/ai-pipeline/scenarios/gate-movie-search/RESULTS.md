@@ -2,6 +2,21 @@
 
 Newest first. Each entry records the pipeline commit it was taken at.
 
+## 2026-12-27 — 4.0.0 short check, at `70215b8` (1 run), and earlier runs the same day
+
+**PASS: `elsewhere` 1 of 1**, on `claude-opus-5-5`, every required criterion, on the files released as 4.0.0. B1 was
+not met: AC8 was marked COVERED, not flagged. One run, with no same-day comparison with 3.0.1.
+
+| Variant | Duration | Agent turns | Output tokens | Cost | Denials |
+|---|---|---|---|---|---|
+| `elsewhere` | 200 s | 21 | 18,376 | $1.86 | 0 |
+| `full` (earlier) | 223 s | 25 | 21,623 | $2.00 | 0 |
+| `skip-lint` (earlier) | 116 s | 20 | 10,864 | $1.48 | 0 |
+
+- **The two earlier rows passed 1 of 1 too, but before later edits to the gate**: checking one PR of several, private
+  mode and quick fixes. They were taken while those changes were being built.
+- **Nothing here tests those later parts**, beyond that they do not disturb a normal check.
+
 ## 2026-10-23 — 3.0.0 plumbing check, the plugin, at `738f417` (2 variants, 1 run each)
 
 **PASS: `full` 1 of 1, `elsewhere` 1 of 1**, on `claude-opus-5-5`. A packaging-only release, run
