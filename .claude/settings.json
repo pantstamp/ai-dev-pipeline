@@ -4,7 +4,7 @@
       "source": {
         "source": "git",
         "url": "https://github.com/pantstamp/ai-dev-pipeline.git",
-        "ref": "pipeline-v3.0.1",
+        "ref": "pipeline-v4.0.0",
         "sparsePaths": [
           ".claude-plugin",
           "plugins"
@@ -14,5 +14,11 @@
   },
   "enabledPlugins": {
     "ai-pipeline@ai-pipeline": true
+  },
+  "permissions": {
+    "allow": [
+      "Bash(pre-pr-facts *)",
+      "Bash(./gradlew spotlessCheck :test:konsist:test test assembleDebug lint)"
+    ]
   }
 }
