@@ -26,6 +26,13 @@ yours, or `none`. **Add the new name `{{good-examples}}`**: features worth copyi
   `.git/info/exclude` and checks a branch and its PR text before the push. To skip its prompt, allow
   `Bash(pipeline-private *)` in `.claude/settings.local.json`.
 
+- **The pipeline's agents can no longer discard your work with git.** The plugin's first hook, in `hooks/`, refuses
+  any git command that changes something, inside the pipeline's own agents only. An instruction said so already,
+  and an agent once ran `git checkout -- <file>` anyway, which also deletes uncommitted work that is not its own.
+  Your own session and other agents are not affected. It needs Python 3; without it, or where a company
+  switches plugin hooks off, only the instruction is left. It stops mistakes, not every route: a git command
+  inside a script file is not seen. `eval.py check` tests it against commands it must allow and refuse.
+
 ### Pre-PR check
 - **Shows its list of checks and waits.** The user sees every check, including one line per
   pre-flight step, and can skip any before anything runs. A skipped check is named in the result
