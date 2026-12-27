@@ -14,5 +14,11 @@
   },
   "enabledPlugins": {
     "ai-pipeline@ai-pipeline": true
+  },
+  "permissions": {
+    "allow": [
+      "Bash(pre-pr-facts *)",
+      "Bash(./gradlew spotlessCheck :test:konsist:test test assembleDebug lint)"
+    ]
   }
 }
