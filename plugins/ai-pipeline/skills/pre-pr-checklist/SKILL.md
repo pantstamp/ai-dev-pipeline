@@ -42,7 +42,7 @@ step of `{{pre-flight}}`, in its order, with what the step does in plain words:
 
 | # | Check | What it looks for |
 |---|---|---|
-| 1 | Plan coverage | Planned files that are missing, and changed files nobody planned |
+| 1 | Plan coverage | Planned files that are missing, and changed files nobody planned {; for one of several PRs: whether it is really safe to merge alone} |
 | 2 | Acceptance criteria | A test or a manual check behind each one |
 | 3 | Leftovers | TODOs, debug output, commented-out code |
 | 4 | Git state | Untracked files, conflicts, how far behind `{{base}}` the branch is |
@@ -86,7 +86,7 @@ it ("GO, with lint skipped"), never a plain GO.
 ### 4. Follow up
 
 - **GO** → offer to continue with the developer skill's PR step.
-- **CONDITIONAL GO** → list the items. Partial and unverified criteria and rule review findings need a
+- **CONDITIONAL GO** → list the items. A PR that is not safe to merge alone, partial and unverified criteria and rule review findings need a
   decision from the user, not an automatic fix: take them one at a time, show the code and the
   finding, and ask whether to fix, verify manually, or dismiss. Then fix what was agreed.
   If architecture tests were not run, offer to run the task the report names, with `--rerun` after

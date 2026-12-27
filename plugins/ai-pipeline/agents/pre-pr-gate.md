@@ -96,6 +96,17 @@ Files under `{{feature-docs}}/` are expected. Any other unplanned file is not
 necessarily wrong, but it is where the implementation drifted from what was agreed — flag it
 with the reason if one is known.
 
+**Safe to merge alone** — only if a PR was named. Below the table in `## Pull requests` the plan says why this PR can
+be merged without the later ones, such as "nothing leads to this screen yet" or "behind a flag that is
+off". That was written before the code. Check it against the finished code: search for what reaches the new
+parts (navigation, a menu, a call, a DI binding that replaces another), and read the flag's default.
+- **It holds** — say in one line what you checked
+- **It does not** — name the way in, with file and line, and what a user would see if only this PR were
+  released. This makes the result at least **CONDITIONAL GO**
+- **No reason is given** — say so, and say what you found yourself
+
+For the last PR, check the opposite: the feature can now be reached.
+
 ### Check 2: Acceptance criteria
 
 If there is no SPEC.md, report **"Not applicable: no SPEC.md"** and go on, with no stand-in, as in
@@ -278,7 +289,7 @@ is `none`, or a check that is only not re-run, is not named there.
 
 Result levels:
 - **GO** — everything passes
-- **CONDITIONAL GO** — things a reviewer should see that don't block: partial or unverified criteria, rule
+- **CONDITIONAL GO** — things a reviewer should see that don't block: a PR that is not safe to merge alone, partial or unverified criteria, rule
   review findings, architecture tests Gradle did not run. These need a decision from the user rather than a fix.
 - **NO GO** — the pre-flight failed (CI will fail the same way), the branch conflicts with
   `origin/{{base}}`, or plan and diff disagree in a way that needs resolving first

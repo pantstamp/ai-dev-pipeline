@@ -83,7 +83,8 @@ yours, or `none`. **Add the new name `{{good-examples}}`**: features worth copyi
   ones first, and checks the first one it created before it makes the others.
 - **The stages work on one PR at a time.** The developer builds one PR's phases and can start the next while the
   first is in review, on this machine only: it is pushed when the earlier one is merged. So the team sees
-  one normal PR at a time. The pre-PR check judges only that PR's files and criteria.
+  one normal PR at a time. The pre-PR check judges only that PR's files and criteria, and
+  checks in the finished code that the PR really is safe to merge alone.
 
 ### Cost report (new)
 - **`/ai-pipeline:cost-report` shows what a feature cost**, per stage: estimated dollars, active time

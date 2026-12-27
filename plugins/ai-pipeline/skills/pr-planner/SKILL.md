@@ -71,7 +71,9 @@ Write the section `## Pull requests` after the phases:
 | 1 | {in plain words} | 1, 2 | AC1, AC4 | `{prefix}{feature-name}` | — | {SHOP-43, or —} |
 | 2 | {in plain words} | 3 | AC2 | `{prefix}{feature-name}--{part}` | PR 1 | {SHOP-44, or —} |
 
-{Per PR: why it is safe to merge alone. For a PR over the size: why it is not smaller.}
+{Per PR: why it is safe to merge alone, as something the code can show ("no navigation leads to the
+screen", "`searchEnabled` is false"): the pre-PR check verifies it. For a PR over the size: why it is not
+smaller.}
 ```
 
 - **Every phase is in exactly one PR, and every criterion is completed by exactly one**: the PR after which

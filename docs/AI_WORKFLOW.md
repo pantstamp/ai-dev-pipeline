@@ -260,6 +260,10 @@ PR 1 in review ──────────── merged
        └─ build PR 2 locally ──┴─ update ─ open PR 2
 ```
 
+**The split is your decision.** Two questions are enough: if only this PR were released tomorrow, would users notice
+anything odd? Would a reviewer understand it without the next one? The plan notes why each PR is safe to
+merge alone, and the pre-PR check looks in the finished code whether that is still true.
+
 Your team sees one ordinary PR at a time. Work one PR ahead at most. PRs that do not depend on each other can be
 open at the same time.
 
