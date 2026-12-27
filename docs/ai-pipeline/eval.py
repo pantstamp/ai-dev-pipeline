@@ -16,6 +16,7 @@ Needs a `claude` CLI that is logged in (`claude -p "hi"` must answer).
 import argparse
 import datetime
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -692,9 +693,9 @@ def pipeline_lines():
 
 def check_project_paths():
     """A skill or agent opens its own files from its base directory, and the project's only through
-    `.claude/pipeline.md`. Any other `.claude/…` path resolves only when the pipeline is copied
+    `.claude/pipeline.md`; Claude Code's own settings files are the project's too. Any other `.claude/…` path resolves only when the pipeline is copied
     into the project, not when it is installed machine-wide or as a plugin."""
-    found = re.compile(r"\.claude/(?!pipeline\.md)")
+    found = re.compile(r"\.claude/(?!pipeline\.md|settings(\.local)?\.json)")
     return [f"{path}:{number}: names a project-relative pipeline path: {line.strip()}"
             for path, number, line in pipeline_lines() if found.search(line)]
 
@@ -786,8 +787,22 @@ def check_plugin_manifest():
     return problems
 
 
+def check_plugin_scripts():
+    """Every script in the plugin's `bin/` ships and runs: git does not ignore it (many projects
+    ignore `bin/` as build output, and an ignored file reaches no release), and it is executable."""
+    problems = []
+    kept = git("ls-files", "--cached", "--others", "--exclude-standard", f"{PLUGIN.relative_to(REPO)}/bin").split("\n")
+    for script in sorted((PLUGIN / "bin").iterdir()):
+        path = script.relative_to(REPO).as_posix()
+        if path not in kept:
+            problems.append(f"{path}: git ignores it, so it would not ship")
+        if not os.access(script, os.X_OK):
+            problems.append(f"{path}: is not executable")
+    return problems
+
+
 STATIC_CHECKS = (check_project_paths, check_config_names, check_project_config, check_lint_named_once,
-                 check_host_sections, check_plugin_manifest)
+                 check_host_sections, check_plugin_manifest, check_plugin_scripts)
 
 
 def static_problems():

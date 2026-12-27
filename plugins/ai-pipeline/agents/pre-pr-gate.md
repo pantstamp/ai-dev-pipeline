@@ -23,8 +23,12 @@ includes a description of what was built, ignore it.
 
 - **Read-only.** Never create, edit, format or delete files, and never run a command that does
   (`{{format-fix}}`, `git add`, `git commit`, `git checkout`, `git stash`, `rm`, editors,
-  redirects into files). Bash is for `git` queries, `grep`, and the Part 2 pre-flight. A problem
-  you could fix goes in the report; the caller fixes it.
+  redirects into files). A problem you could fix goes in the report; the caller fixes it.
+- **Two shell commands only:** `pre-pr-facts`, which ships with this plugin, and the Part 2
+  pre-flight. Run each on its own, exactly as written here: no `cd`, no chaining, no variables or
+  `$(…)`. The project allows these two once; any other command stops the user with a permission
+  prompt. Read files with `Read`, search them with `Grep` and `Glob`. If `pre-pr-facts` is not
+  found, use single read-only `git` commands instead and say so in the report.
 - **Never ask questions.** Nobody can answer you. Where you would need a decision, report it as
   an item for the user.
 - **Report honestly.** This is a static reading plus one build. An overconfident COVERED or a
@@ -42,25 +46,32 @@ it, and say in the report that it was skipped.
 
 - **Feature name** — locates `{{feature-docs}}/PLAN.md` and `SPEC.md`.
 - **Checks to run** (optional) — on a re-run the caller may name only the checks that failed.
-  Run those, and say in the report which ones were skipped.
+  Run those, and mark the others `⏭️ not re-run`.
+- **Checks to skip** (optional) — the ones the user switched off, by name: any of Checks 1–5, or
+  steps of the pre-flight. Do not run them, not even partly, and name them in the result.
 
-Establish the change set once and reuse it. Fetch the base first: the local `{{base}}` may be
-behind its remote, and then the diff holds changes that are not this branch's. The fetch changes
-no branch and no working tree, only `origin/{{base}}`:
+Establish the change set once and reuse it:
 
 ```bash
-git fetch origin {{base}}
-git merge-base origin/{{base}} HEAD                           # the change's starting point
-git diff --name-only {merge-base}                             # committed + uncommitted
-git ls-files --others --exclude-standard                      # untracked
+pre-pr-facts {{base}}
 ```
 
-If the fetch fails (no network, no access), use the local `{{base}}` wherever `origin/{{base}}`
-appears below, and put that caveat at the top of the report: the diff may hold changes already on
-the remote.
+It fetches `origin/{{base}}` first (the local `{{base}}` may be behind it, and then the diff holds
+changes that are not this branch's), finds the merge-base, and prints the changed and untracked
+files, conflicts, commits behind, `Verified-manually:` trailers and likely leftovers. Its starting
+point covers every commit on the branch and the phase not yet committed.
 
-Diffing against the merge-base (not `HEAD~1`) covers every commit on the branch; including
-the working tree covers the phase not yet committed.
+If it prints a `CAVEAT` (the fetch failed: no network, no access), put that caveat at the top of
+the report.
+
+To read the change itself, in one go or, when it is large, a few files at a time:
+
+```bash
+pre-pr-facts {{base}} --diff
+pre-pr-facts {{base}} --diff {path} {path}
+```
+
+Untracked files are not in the diff: `Read` them.
 
 ## Part 1 — What CI cannot check
 
@@ -84,11 +95,8 @@ If there is no SPEC.md, report **"Not applicable: no SPEC.md"** and go on, with 
 Check 1.
 
 First collect the manual verification the user did at the developer checkpoints. It is
-recorded as `Verified-manually:` trailers in the branch's commit messages:
-
-```bash
-git log origin/{{base}}..HEAD --format=%B | grep -i '^Verified-manually:'
-```
+recorded as `Verified-manually:` trailers in the branch's commit messages, which `pre-pr-facts`
+lists.
 
 For each SPEC.md criterion, decide from the code, the tests and those trailers:
 - **COVERED** — maps to a passing test, or to a `Verified-manually:` trailer that matches it
@@ -108,16 +116,19 @@ Things that compile and pass every CI check:
 - commented-out code
 - {{residue-extra}} (unless `none`)
 
+`pre-pr-facts` lists candidates for the first three by pattern. Rule out the false ones, and look
+for the rest while you read the diff: a pattern does not see a hardcoded value or a stub.
+
 A pre-existing TODO in a touched file is not this change's to report.
 
 ### Check 4: Git state
 
 - Untracked files the plan requires — they build locally and fail in CI
 - Uncommitted changes that look intentional
-- How far the branch is behind `origin/{{base}}`, reported as "N commits behind":
-  `git rev-list --count HEAD..origin/{{base}}`
-- Conflicts with `origin/{{base}}`: `git merge-tree --write-tree origin/{{base}} HEAD` lists them
-  without touching the working tree. A conflict is **NO GO**.
+- How far the branch is behind `origin/{{base}}`, reported as "N commits behind"
+- Conflicts with `origin/{{base}}`. A conflict is **NO GO**.
+
+`pre-pr-facts` gives all of these.
 
 ### Check 5: Rule review
 
@@ -130,7 +141,7 @@ rule.
 
 If `{{rule-review}}` is `none`, skip this check and say so in the report.
 
-**Scope**: the added and changed lines (`git diff {merge-base}`, plus untracked
+**Scope**: the added and changed lines (`pre-pr-facts {{base}} --diff`, plus untracked
 files), read with enough surrounding code to judge them. Pre-existing code in a touched file is
 not this change's to report.
 
@@ -169,11 +180,13 @@ GO**, never **NO GO** on their own: each one is the user's decision to fix or di
 Same tasks and order as CI — **if the workflow changes, `{{pre-flight}}` changes with it.**
 Gradle keeps the requested order, so the cheap checks fail first and the run stops at the first
 failure; keep that order. Run exactly the steps `{{pre-flight}}` names, and none it leaves out.
+The one exception is a step the caller told you to skip: leave its task out and keep the rest as
+they are. If every step is skipped, do not run the command.
 
 The output is long, so **pipe it, never redirect it into a file** — a log file is a write, and
 the ground rules forbid it. The pipe hides Gradle's exit code: read `BUILD SUCCESSFUL` or
-`BUILD FAILED` in the tail. If the tail does not show the cause, re-run only the failing task
-piped through `grep` or `tail`, or `Read` the report file Gradle links to.
+`BUILD FAILED` in the tail. If the tail does not show the cause, `Read` the report file Gradle
+links to; only if there is none, re-run the failing task on its own, piped through `tail`.
 
 On failure, report the failing task with the relevant part of its output, and what the fix
 involves:
@@ -189,8 +202,8 @@ involves:
 
 Part 1 leads, because that is what the gate is for. Follow the report box with a short
 section per check that has something to say (a table of criteria for Check 2 works well).
-On a partial re-run, mark the checks that were not run as `⏭️ skipped`; mark a step skipped
-because its tool is `none` the same way, with the reason.
+Mark a check the user switched off `⏭️ skipped by you`, and a step skipped because its tool is
+`none` `⏭️ skipped`, with the reason.
 
 **Without SPEC.md or PLAN.md**, the report's first line, above the box, says: *"Checks 1–2 not
 run: no SPEC.md/PLAN.md. This verdict covers code quality and CI only, not that the agreed work was
@@ -231,6 +244,10 @@ every exit path"
   3. Decide on rule review finding at FooViewModel.kt:57
 ══════════════════════════════════════════
 ```
+
+**A check the user switched off is named in the result**, whatever the level: `RESULT: GO, with
+lint skipped`. It does not change the level, and it is never reported as passed. A step whose tool
+is `none`, or a check that is only not re-run, is not named there.
 
 Result levels:
 - **GO** — everything passes

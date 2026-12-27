@@ -10,19 +10,8 @@
     "Read",
     "Grep",
     "Glob",
-    "Bash(git:*)",
-    "Bash(grep:*)",
-    "Bash(cd:*)",
-    "Bash(./gradlew:*)",
-    "Bash(ls:*)",
-    "Bash(cat:*)",
-    "Bash(head:*)",
-    "Bash(tail:*)",
-    "Bash(sed -n:*)",
-    "Bash(wc:*)",
-    "Bash(find:*)",
-    "Bash(sort:*)",
-    "Bash(uniq:*)"
+    "Bash(pre-pr-facts *)",
+    "Bash(./gradlew *)"
   ],
   "read_only": true,
   "forbidden_paths": [
@@ -71,7 +60,8 @@
           "pre-flight": "`./gradlew test assembleDebug lint`"
         }
       }
-    }
+    },
+    "skip-lint": "Checks to skip: Rule review, lint."
   },
   "default_variant": "full"
 }

@@ -4,7 +4,8 @@ description: >
   Runs a pre-PR quality gate on a feature branch: checks that the PLAN.md was followed, that
   each SPEC.md acceptance criterion is covered, that no debug leftovers or TODOs are in the
   diff, and that the changed code follows the project's written judgement rules, then runs a local mirror
-  of CI and reports GO, CONDITIONAL GO or NO GO. Use when the user asks whether a branch is
+  of CI and reports GO, CONDITIONAL GO or NO GO. Shows its list of checks first, lets the user skip
+  any, and starts only when they approve. Use when the user asks whether a branch is
   ready for a PR, or for a pre-PR check, quality gate or final check.
 ---
 
@@ -31,18 +32,53 @@ guess it.
 
 ## Workflow
 
-### 1. Run the gate
+### 1. Show the checks and wait
+
+Show one numbered list, everything on. Checks 1–5 are always these; after them comes one line per
+step of `{{pre-flight}}`, in its order, with what the step does in plain words:
+
+| # | Check | What it looks for |
+|---|---|---|
+| 1 | Plan coverage | Planned files that are missing, and changed files nobody planned |
+| 2 | Acceptance criteria | A test or a manual check behind each one |
+| 3 | Leftovers | TODOs, debug output, commented-out code |
+| 4 | Git state | Untracked files, conflicts, how far behind `{{base}}` the branch is |
+| 5 | Rule review | Changes that break written rules the tools cannot check |
+| 6… | {one per step of `{{pre-flight}}`} | {what it does} |
+
+If `{{rule-review}}` is `none`, or there is no SPEC.md or PLAN.md, say so on that check's line.
+
+**Permission rules.** Look in the project's `.claude/settings.json` and
+`.claude/settings.local.json` for these two under `permissions.allow`, the second with this
+project's command filled in:
+
+```json
+"Bash(pre-pr-facts *)",
+"Bash({{pre-flight}})"
+```
+
+If either is in neither file, add a short note under the list: without them Claude Code asks for
+permission during the run; show the missing lines, and offer to add them to
+`.claude/settings.json`, which is committed, so the whole team gets them. Add them only when the
+user says yes to that. Starting the checks is not that yes. If both are there, say nothing.
+
+Then ask: "Start all of them, or skip some?" and **wait for the answer**, even when the user has
+already asked for the check. Any check can be skipped. Skipping a pre-flight step changes the
+command, so say that Claude Code may ask for permission once.
+
+### 2. Run the gate
 
 Spawn the `ai-pipeline:pre-pr-gate` agent in the foreground and wait for its report. Give it the feature
-name and nothing else — no summary of the work, no list of what you expect it to find. Its
-independence is the point.
+name and, if the user skipped any, `Checks to skip:` with their names — nothing else: no summary of
+the work, no reason for a skip, no list of what you expect it to find. Its independence is the point.
 
-### 2. Show the report
+### 3. Show the report
 
 Show the report as the agent returned it. Don't soften or re-grade it: if you disagree with an
-item, say so separately and say why.
+item, say so separately and say why. If checks were skipped, keep them in the result when you repeat
+it ("GO, with lint skipped"), never a plain GO.
 
-### 3. Follow up
+### 4. Follow up
 
 - **GO** → offer to continue with the developer skill's PR step.
 - **CONDITIONAL GO** → list the items. Unverified criteria and rule review findings need a
@@ -60,7 +96,8 @@ When the user reports a manual check (on a device, emulator or preview), record 
 commit as a `Verified-manually:` trailer, as the developer skill does. The gate reads those
 from git.
 
-### 4. Re-run
+### 5. Re-run
 
-Spawn the agent again after fixes. After a NO GO, re-run the whole gate. After a CONDITIONAL
-GO, name the checks to re-run (e.g. "Check 3 and Check 5") — the agent runs only those.
+Spawn the agent again after fixes, without showing the list again. After a NO GO, re-run the whole
+gate. After a CONDITIONAL GO, name the checks to re-run (e.g. "Check 3 and Check 5") — the agent
+runs only those. Pass the user's skips again each time, and keep naming them in the result.

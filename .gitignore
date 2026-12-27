@@ -10,6 +10,8 @@
 
 # generated files
 bin/
+# The plugin's own scripts, not build output.
+!plugins/ai-pipeline/bin/
 gen/
 out/
 build/

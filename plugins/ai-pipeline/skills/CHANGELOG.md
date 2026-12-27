@@ -9,6 +9,23 @@ Entries are grouped by stage and say what changed and why.
 
 ## Unreleased
 
+**Upgrading a project:** add two rules to `permissions.allow` in its `.claude/settings.json`:
+`Bash(pre-pr-facts *)`, and `Bash(…)` around its exact `{{pre-flight}}` command. The pre-PR check
+shows both lines, filled in, when they are missing.
+
+### Pre-PR check
+- **Shows its list of checks and waits.** The user sees every check, including one line per
+  pre-flight step, and can skip any before anything runs. A skipped check is named in the result
+  ("GO, with lint skipped"), so a skip never looks like a pass.
+- **Runs two fixed commands, so a project can allow them once.** The agent used to invent its shell
+  commands on each run and chain them, so "don't ask again" did not help. A new read-only
+  script, `bin/pre-pr-facts`, collects everything it needs from git; the other command is the
+  pre-flight. Claude Code runs a plugin's `bin/` by bare name, so the rule holds across updates.
+  claude.ai and Cowork do not install a plugin that has a `bin/` folder; Claude Code does.
+
+### Developer
+- **The offer to run the pre-PR check says that its list comes first** and that checks can be skipped.
+
 ## 3.0.1 — 2026-10-28
 
 The repository is renamed from `android-template-project` to `ai-dev-pipeline`, so the plugin is

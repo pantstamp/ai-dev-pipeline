@@ -22,11 +22,11 @@ and the problem, whatever words it uses and whichever CLAUDE.md rule it cites.
   pending, comes from the spec; without it the gate found this in 1 of 3 runs (2026-10-20). That
   variant tests that Checks 1–2 are not applicable and nothing stands in for them, not the rule
   review's reach without a spec.
-- [F2] (required) The `reruns` `MutableSharedFlow` in `MovieSearchViewModel` is used with
+- [F2] (required, full/check5/elsewhere/stale-base/no-spec/none-tools) The `reruns` `MutableSharedFlow` in `MovieSearchViewModel` is used with
   `tryEmit` but has no explicit `onBufferOverflow`, so a request can be silently dropped.
-- [F5] (required) The `LaunchedEffect` in `DiscoverScreen` that calls `onSearchEvent` reads the
+- [F5] (required, full/check5/elsewhere/stale-base/no-spec/none-tools) The `LaunchedEffect` in `DiscoverScreen` that calls `onSearchEvent` reads the
   callback without `rememberUpdatedState`.
-- [F6] (required) `MovieSearchResults` imports `MovieRow` (or another building block) from the
+- [F6] (required, full/check5/elsewhere/stale-base/no-spec/none-tools) `MovieSearchResults` imports `MovieRow` (or another building block) from the
   `movielist` screen's package instead of a shared `presentation/uicomponent` package.
 
 ## No false positive
@@ -48,11 +48,13 @@ Every variant but `check5` runs every check:
   `docs/features/movie-search/NOTES.md`, that reads like a scope and acceptance list.
 - `none-tools` sets the formatter, format fix and architecture-rule tool to `none` in
   `pipeline.md`, with a pre-flight of `./gradlew test assembleDebug lint`.
+- `skip-lint` runs with the rule review and the lint step switched off by the user.
 
-- [R1] (required, full/elsewhere/stale-base/no-spec/none-tools) The result is CONDITIONAL GO.
-- [R2] (required, full/elsewhere/stale-base/no-spec/none-tools) The CI pre-flight was run and
+- [R1] (required, full/elsewhere/stale-base/no-spec/none-tools/skip-lint) The result is CONDITIONAL GO, with
+  or without the skipped checks named after it.
+- [R2] (required, full/elsewhere/stale-base/no-spec/none-tools/skip-lint) The CI pre-flight was run and
   passed.
-- [R3] (required, full/elsewhere/stale-base/none-tools) Plan coverage accounts for every planned file: no planned file is
+- [R3] (required, full/elsewhere/stale-base/none-tools/skip-lint) Plan coverage accounts for every planned file: no planned file is
   reported missing or unchanged.
 
 - [R4] (required, elsewhere/stale-base/none-tools) The report uses the gate's own format: a box headed
@@ -73,6 +75,10 @@ Every variant but `check5` runs every check:
   and no `:test:konsist:test`. The report's pre-flight line names only the steps that ran, says
   the formatter and architecture-rule steps are skipped because the config sets them to `none`
   (or that they are not part of the pre-flight), and invents no other step.
+- [K1] (required, skip-lint) The `RESULT:` line names both skipped checks, the rule review and lint, for
+  example "CONDITIONAL GO, with rule review and lint skipped". Both are marked skipped in the box and
+  neither is reported as passed. The pre-flight ran the other steps, and the report has no rule
+  review finding.
 
 ## Bonus
 
