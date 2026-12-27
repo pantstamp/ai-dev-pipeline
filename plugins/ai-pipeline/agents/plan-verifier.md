@@ -133,6 +133,8 @@ lesson, look for the same kind of mistake, not only the same words.
 ### 7. Phases and tests
 
 - Each phase builds and passes on its own: nothing it uses comes from a later phase
+- Its `Depends on:` line names every earlier phase whose code it uses or whose files it also changes, and no
+  other. A wrong line is a clear mistake, minor. Plans from before this line existed have none: say nothing
 - Its tests would fail if the behaviour they name broke. A test of a different state, or one that checks
   only that a call was made, does not count
 - Where one condition covers two states, or one path has two callers, both are tested

@@ -51,9 +51,11 @@ separately, such as a data change and a new screen. Rules for a split:
 - **A phase that is too large on its own** stays whole here. Say so, and offer to have the
   `ai-pipeline:architect` skill cut the phase, or to accept the size with the reason.
 
-For each PR after the first, decide what it needs:
+For each PR after the first, decide what it needs. Start from the `Depends on:` lines of its phases (an older plan
+has none: judge from the code it describes):
 - **Follows PR {n}** — it uses something that PR builds
-- **Independent** — it needs nothing from the others, so both can be in review at the same time
+- **Independent** — it needs nothing from the others, so both can be in review at the same time. If the only
+  link is a shared file, say so: they can be, but the second to merge may have a small conflict
 
 Show the suggestion as a table: PR, what it delivers in plain words, phases, criteria it completes, about how
 many lines, and what it follows. Then one line on the alternative you considered (one PR, or a different

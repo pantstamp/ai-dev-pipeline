@@ -170,6 +170,9 @@ independently buildable, because a defect found in the data layer is far cheaper
 the same defect found after the UI is on top of it. A phase that adds a screen also
 lists a `@Preview` for each visual state.
 
+Each phase also says which earlier phases it depends on: it uses their code, or changes the same file.
+Stage 2b uses that to see which PRs are independent. Phases are still built one at a time.
+
 Before showing you the detail, it checks the plan against a few design questions
 the Konsist rules cannot: whether each use case does one thing, whether an
 interface is growing past what its callers need, whether an abstraction is being
@@ -306,7 +309,8 @@ When the plan looks wrong it does not improvise: it stops with **`BLOCKED`** and
 question, which Claude puts to you. Your answer, or your feedback on a finished
 phase, goes back to the same agent, which continues where it left off. If either
 changes what the phase specifies, Claude updates PLAN.md first, so the plan stays
-the agreed record.
+the agreed record. If it changes what the feature does, SPEC.md is updated too, and Claude
+shows you the old and the new sentence.
 
 ### The checkpoint is the point
 
