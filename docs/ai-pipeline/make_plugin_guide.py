@@ -35,7 +35,7 @@ body = ParagraphStyle("body", parent=base["Normal"], fontName="Helvetica", fontS
                       textColor=INK, spaceAfter=6, alignment=TA_LEFT)
 small = ParagraphStyle("small", parent=body, fontSize=8.5, leading=12, textColor=MUTED)
 h1 = ParagraphStyle("h1", parent=body, fontName="Helvetica-Bold", fontSize=17, leading=21, spaceBefore=4,
-                    spaceAfter=8, textColor=INK)
+                    spaceAfter=8, textColor=INK, keepWithNext=1)
 h2 = ParagraphStyle("h2", parent=body, fontName="Helvetica-Bold", fontSize=12.5, leading=16, spaceBefore=10,
                     spaceAfter=5, textColor=ACCENT)
 bullet = ParagraphStyle("bullet", parent=body, leftIndent=14, bulletIndent=3, spaceAfter=3)
@@ -102,10 +102,11 @@ s = []
 s += [Spacer(1, 40 * mm), Paragraph("The ai-pipeline plugin", title),
       Paragraph("Using it, releasing a new version, and installing and updating it in other projects", subtitle),
       p("Source: `plugins/ai-pipeline/` in `pantstamp/ai-dev-pipeline`. Written for "
-        "Claude Code 2.1.296 on 2026-10-23."),
+        "Claude Code 2.1.296 on 2026-10-23, and updated for 4.0.0 on 2026-12-27."),
       Spacer(1, 10)]
-s += box("**Current version: 3.0.1**, tagged `pipeline-v3.0.1`: 3.0.0, the first release as a plugin, "
-         "with the repository's new name. Each "
+s += box("**Current version: 4.0.0**, tagged `pipeline-v4.0.0`. New: private mode, a verified plan, a PR "
+         "planner, a quick fix for small changes, Jira tickets and a cost report. A project coming from "
+         "3.x must add four settings (section 6). Each "
          "release's changes, and what a project must do to take it, are in "
          "`plugins/ai-pipeline/skills/CHANGELOG.md`.")
 s += [Spacer(1, 6), p("**Contents**", body)]
@@ -122,8 +123,9 @@ s.append(PageBreak())
 # ── 1 ─────────────────────────────────────────────────────────────────────────────────────
 s += [Paragraph("1. What the plugin is, and where each part lives", h1)]
 s.append(p("A Claude Code **plugin** is a folder of skills and agents packaged as one unit, with a name and "
-           "a version. The ai-pipeline plugin holds the six skills of the feature pipeline (spec, plan, "
-           "build, gate, review triage and retrospective) and the two agents they hand work to. Claude Code "
+           "a version. The ai-pipeline plugin holds nine skills: seven for the stages of the "
+           "feature pipeline (spec, plan, PR split, build, gate, review triage and retrospective), one for small "
+           "changes and one that reports the cost. It also holds the three agents they hand work to. Claude Code "
            "prefixes everything in a plugin with the plugin's name, so the skills are invoked as "
            "`/ai-pipeline:architect` and so on."))
 s += code("""
@@ -131,14 +133,19 @@ plugins/ai-pipeline/
 |-- .claude-plugin/plugin.json    name "ai-pipeline", version, author
 |-- pipeline.template.md          the config a project copies to .claude/pipeline.md
 |-- skills/
-|   |-- product-owner/  architect/  developer/
+|   |-- product-owner/  architect/  pr-planner/  developer/
 |   |-- pre-pr-checklist/  review-triage/  retrospective/
+|   |-- quick-fix/  cost-report/
 |   |-- PIPELINE_VERSION          the version, stamped on SPEC/PLAN/RETRO
 |   |-- CHANGELOG.md              what changed per release, per stage
 |   `-- README.md
-`-- agents/
-    |-- phase-implementer.md
-    `-- pre-pr-gate.md
+|-- agents/
+|   |-- plan-verifier.md          read-only
+|   |-- phase-implementer.md
+|   `-- pre-pr-gate.md            read-only
+|-- hooks/                        lets git only read inside these agents
+|-- bin/                          the scripts the skills run
+`-- prices.json                   model prices for the cost report
 
 .claude-plugin/marketplace.json   (repo root) lists the plugin and its folder
 """)
@@ -154,13 +161,16 @@ s += table([
      "What Claude Code loads. Read-only, one folder per version"],
     ["Pin", "The consuming project's `.claude/settings.json`, committed",
      "Says which tag the project uses"],
-    ["Project facts", "The consuming project's `.claude/pipeline.md`, committed",
+    ["Project facts", "The consuming project's `.claude/pipeline.md`, committed (not in private mode)",
      "Branches, commands, hosting: what differs between projects"],
 ], [28, 62, 80])
 s.append(p("So a consuming project **does not contain the pipeline**. It holds its own facts "
            "(`pipeline.md`), its rules (`CLAUDE.md`) and a pointer to a version. The plugin brings the process "
            "and the general Android knowledge, so the same plugin works in any Android project that "
            "describes itself in a `pipeline.md`."))
+s.append(p("**The hook** stops the pipeline's own agents from running a git command that changes something, because "
+           "one of them once discarded uncommitted work. Your own session is not affected. It needs Python 3; "
+           "without it, only the written instruction is left."))
 
 # ── 2 ─────────────────────────────────────────────────────────────────────────────────────
 s += [Paragraph("2. Using the pipeline in a project", h1)]
@@ -169,26 +179,37 @@ s.append(p("Once the plugin is installed (section 5), each stage is a slash comm
 s += table([
     ["Stage", "Command", "Produces", "You decide"],
     ["1. Spec", "`/ai-pipeline:product-owner`", "a branch + `SPEC.md`", "Are the acceptance criteria right?"],
-    ["2. Plan", "`/ai-pipeline:architect`", "`PLAN.md`", "The design; you propose it first"],
+    ["2. Plan", "`/ai-pipeline:architect`", "`PLAN.md`, checked by an independent agent", "The design; you choose it"],
+    ["2b. Split", "`/ai-pipeline:pr-planner`", "the PRs, in `PLAN.md`", "One PR or several"],
     ["3. Build", "`/ai-pipeline:developer`", "a commit per phase, then the PR", "After every phase"],
     ["4. Gate", "`/ai-pipeline:pre-pr-checklist`", "GO / CONDITIONAL GO / NO GO", "Ship it or fix it"],
     ["5. Review", "`@claude-review` on the PR, then `/ai-pipeline:review-triage`", "fixes + thread replies",
      "Which findings to act on"],
     ["6. Learn", "`/ai-pipeline:retrospective`", "`RETRO.md` + rule changes", "Which lessons to keep"],
-], [16, 62, 42, 50])
+], [19, 59, 42, 50])
+s += bullets([
+    "**For a small change**, `/ai-pipeline:quick-fix` replaces stages 1 to 3: a spec of about ten lines, the change with "
+    "its test, one commit, then the gate. It stops and suggests the full path when the change is not small.",
+    "**At any time**, `/ai-pipeline:cost-report` shows what a feature cost, per stage. It reads Claude Code's logs on "
+    "this machine and sends nothing.",
+])
 s.append(p("**What a project must provide:**"))
 s += bullets([
     "**`.claude/pipeline.md`**: the project's facts. These are the base branch and prefixes, the feature-docs "
     "folder, the host (GitHub or GitLab), the pre-flight command that mirrors CI, the formatter, the "
-    "architecture-rule tool, lint and the review mechanism. Start from the plugin's `pipeline.template.md` "
+    "architecture-rule tool, lint, the comfortable PR size, the lessons file and the review mechanism. Start from the plugin's `pipeline.template.md` "
     "and replace each **Fill in:** value. **Every value is required**, and `none` is allowed only where the table says so. A "
     "stage that needs a missing value stops and names it rather than guessing.",
+    "**Two permission rules** in `.claude/settings.json`, so the gate runs without prompts. The gate shows both, "
+    "filled in, when they are missing.",
     "**`CLAUDE.md`**, or wherever `{{rules}}` points: the project's coding rules. The gate's rule review "
     "reads them.",
     "**The review workflow**, if you want `@claude-review`. It is a CI file (here "
     "`.github/workflows/claude-review.yml`), and a plugin cannot ship CI files, so copy it into the "
     "project.",
 ])
+s += box("**If your team does not use the pipeline,** set `{{pipeline-files}}` to `private`. No spec, plan, retro or "
+         "pipeline setting is then committed, and commits and PRs never mention them. Otherwise set `committed`.")
 s += box("**Which version produced a document?** SPEC, PLAN and RETRO files carry `pipeline: vX.Y.Z` under "
          "their title. Retrospectives use it to compare review findings across releases.")
 
@@ -213,20 +234,21 @@ s += bullets([
 ])
 s.append(p("**Checks while developing:**"))
 s += code("""
-python3 docs/ai-pipeline/eval.py check     # free: 6 static checks on the pipeline files
+python3 docs/ai-pipeline/eval.py check     # free: 9 static checks on the pipeline files
 claude plugin validate plugins/ai-pipeline # free: the manifest and the folder layout
 python3 docs/ai-pipeline/eval.py list      # the golden scenarios
 """)
 s.append(p("`eval.py check` fails, among other things, when a skill names a project-relative `.claude/` path, "
            "uses a `{{name}}` that `pipeline.md` lacks, runs a host command outside its **On GitHub** / **On "
-           "GitLab** section, or when `plugin.json` and `PIPELINE_VERSION` disagree."))
+           "GitLab** section, when `plugin.json` and `PIPELINE_VERSION` disagree, or when "
+           "the git hook allows or refuses the wrong command."))
 
 # ── 4 ─────────────────────────────────────────────────────────────────────────────────────
 s += [Paragraph("4. Releasing a new version and making it available", h1)]
 s.append(p("**Choosing the number (semver):**"))
 s += bullets([
     "**Major**: a contract between stages, or a name a user types or a skill spawns, changes. Examples: "
-    "the PLAN format the gate reads, or the skill names (3.0.0).",
+    "the skill names (3.0.0), or new settings every project must add (4.0.0).",
     "**Minor**: new behaviour in a stage.",
     "**Patch**: a wording fix.",
 ])
@@ -236,13 +258,18 @@ s += steps([
     "**Run the golden-scenario suite on the new version, and on the previous release the same day.** Run "
     "the previous release from a checkout of its tag; up to 2.1.0 it uses `.claude/`, not the plugin. "
     "**The release passes when no scenario is worse than the previous release, run the same day.** Model "
-    "behaviour drifts, so an old baseline is not proof. A full suite costs about $90 at API prices.",
+    "behaviour drifts, so an old baseline is not proof. A full suite takes nearly six hours and costs over "
+    "$100 at API prices. A release that uses a shorter check, as 4.0.0 did, says so in its CHANGELOG entry, "
+    "with what was not tested.",
+    "**Check the model prices**: `plugins/ai-pipeline/bin/pipeline-cost --check-prices`. Correct `prices.json` if one "
+    "differs, and set its `checked` date.",
     "**Record the numbers** at the top of each scenario's `RESULTS.md`, with the commit they were taken at.",
     "**Open the release PR.** In it, set the version in **both** `plugins/ai-pipeline/skills/PIPELINE_VERSION` "
     "and `plugins/ai-pipeline/.claude-plugin/plugin.json`; rename `## Unreleased` in the CHANGELOG to "
-    "`## X.Y.Z — YYYY-MM-DD`, with an **Upgrading a project** note if projects must change anything; and move "
-    "this repo's own pin in `.claude/settings.json` to the new tag.",
-    "**Merge the PR**, then tag the merge commit and push the tag:",
+    "`## X.Y.Z — YYYY-MM-DD`, with an **Upgrading a project** note if projects must change anything; and update "
+    "the install commands in the README, the roadmap and this guide.",
+    "**Merge the PR**, then straight away tag the merge commit and push the tag. Until then the install commands "
+    "name a tag that does not exist:",
 ])
 s += code("""
 git switch master && git pull
@@ -251,7 +278,8 @@ git push origin pipeline-vX.Y.Z
 """)
 s.append(p("**Pushing the tag is what makes the version available.** There is no separate publish step. "
            "Because the repository is public, any project can now pin `pipeline-vX.Y.Z` without a token. "
-           "Then install the new tag in this repo with the update commands in section 6."))
+           "Then move this repo's own pin in `.claude/settings.json` in a small PR of its own, and install the new tag "
+           "with the update commands in section 6."))
 s += box("Releases keep the `pipeline-vX.Y.Z` tag scheme rather than `claude plugin tag`'s "
          "`ai-pipeline--vX.Y.Z`, because every earlier release and pin already uses it. Never move or "
          "re-create a published tag: projects pinned to it would silently get different files.", "warn")
@@ -263,7 +291,8 @@ s.append(p("**Before you start:** Claude Code 2.1.280 or newer (`claude --versio
 s += steps([
     "**Write the project's `.claude/pipeline.md`.** Copy `plugins/ai-pipeline/pipeline.template.md` "
     "from the tag you install (on GitHub, or from the installed copy in `~/.claude/plugins/cache/`) and "
-    "replace every **Fill in:** value with the project's own. Commit it. It then runs under the project's own CI checks, so it must pass "
+    "replace every **Fill in:** value with the project's own. Commit it, unless you "
+    "chose private mode. A committed file runs under the project's own CI checks, so it must pass "
     "any checks the project applies to its AI-instruction files, such as checks for paths that do not "
     "exist.",
     "**Remove any copied pipeline**: `.claude/skills/` and `.claude/agents/` in the project, or "
@@ -273,7 +302,7 @@ s += steps([
 ])
 s += code(f"""
 claude plugin marketplace add \\
-  "{REPO_URL}#pipeline-v3.0.1" \\
+  "{REPO_URL}#pipeline-v4.0.0" \\
   --scope project --sparse .claude-plugin plugins
 
 claude plugin install ai-pipeline@ai-pipeline --scope project
@@ -290,7 +319,7 @@ s += code(f"""
       "source": {{
         "source": "git",
         "url": "{REPO_URL}",
-        "ref": "pipeline-v3.0.1",
+        "ref": "pipeline-v4.0.0",
         "sparsePaths": [".claude-plugin", "plugins"]
       }}
     }}
@@ -307,11 +336,14 @@ s += steps([
 s += code("""
 claude plugin list        # ai-pipeline@ai-pipeline, the expected version, enabled
 """)
-s.append(p("In a session, typing `/ai-pipeline:` should list the six skills. If the project uses "
+s.append(p("In a session, typing `/ai-pipeline:` should list the nine skills. If the project uses "
            "`@claude-review`, copy the review workflow file into its CI as well."))
 
 # ── 6 ─────────────────────────────────────────────────────────────────────────────────────
 s += [Paragraph("6. Updating and rolling back a project", h1)]
+s += box("**From 3.x to 4.0.0**, add four names to `.claude/pipeline.md`: `{{pipeline-files}}` (`committed` keeps things as "
+         "they were), `{{lessons}}` and `{{good-examples}}` (both may be `none`), and `{{pr-size}}` (such as `500`). "
+         "Take `lint` out of `{{verification}}`. The CHANGELOG has all the steps.")
 s.append(p("A project updates only when it chooses, never automatically. A pinned tag is not refetched, even "
            "with auto-update on."))
 s += steps([
@@ -364,7 +396,7 @@ s += table([
 ], [58, 112])
 
 # ── 8 ─────────────────────────────────────────────────────────────────────────────────────
-s += [Paragraph("8. Quick reference", h1)]
+s += [PageBreak(), Paragraph("8. Quick reference", h1)]
 s.append(p("**Develop (this repo)**"))
 s += code("""
 claude --plugin-dir ./plugins/ai-pipeline    # working copy; /reload-plugins after edits
@@ -374,9 +406,10 @@ claude plugin validate plugins/ai-pipeline   # manifest and layout
 s.append(p("**Release (this repo)**"))
 s += code("""
 # 1. suite: no scenario worse than the previous release, same day
-# 2. release PR: PIPELINE_VERSION + plugin.json + CHANGELOG + own pin
+# 2. release PR: prices, PIPELINE_VERSION + plugin.json + CHANGELOG, install commands
 # 3. after merge, on the merge commit:
 git tag pipeline-vX.Y.Z && git push origin pipeline-vX.Y.Z
+# 4. a small PR that moves this repo's own pin
 """)
 s.append(p("**Install / update / roll back (any project)**"))
 s += code(f"""
