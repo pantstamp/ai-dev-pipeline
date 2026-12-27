@@ -84,6 +84,8 @@ it ("GO, with lint skipped"), never a plain GO.
 - **CONDITIONAL GO** → list the items. Unverified criteria and rule review findings need a
   decision from the user, not an automatic fix: take them one at a time, show the code and the
   finding, and ask whether to fix, verify manually, or dismiss. Then fix what was agreed.
+  If architecture tests were not run, offer to run the task the report names, with `--rerun` after
+  its name. A failure there is a **NO GO**. Suggest the build-file fix as separate work.
 - **NO GO** → show the errors and offer fixes within the limits below.
 
 Limits on fixes (skip a tool whose value is `none`; it cannot fail):

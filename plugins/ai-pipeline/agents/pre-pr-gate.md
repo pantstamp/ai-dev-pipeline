@@ -174,8 +174,11 @@ GO**, never **NO GO** on their own: each one is the user's decision to fix or di
 ## Part 2 — CI pre-flight
 
 ```bash
-{{pre-flight}} 2>&1 | tail -n 60
+{{pre-flight}} 2>&1 | pre-pr-facts --build-log
 ```
+
+It prints the last 60 lines of the build, then the test tasks Gradle did not run because it reused
+an earlier result.
 
 Same tasks and order as CI — **if the workflow changes, `{{pre-flight}}` changes with it.**
 Gradle keeps the requested order, so the cheap checks fail first and the run stops at the first
@@ -187,6 +190,15 @@ The output is long, so **pipe it, never redirect it into a file** — a log file
 the ground rules forbid it. The pipe hides Gradle's exit code: read `BUILD SUCCESSFUL` or
 `BUILD FAILED` in the tail. If the tail does not show the cause, `Read` the report file Gradle
 links to; only if there is none, re-run the failing task on its own, piped through `tail`.
+
+**Architecture tests that did not run are not a pass.** {{architecture-rules}} (unless `none`) reads
+the source of other modules, which Gradle does not know, so after a change elsewhere it can skip
+these tests and still report success. If the task of that step is in the list of tasks Gradle did
+not run, and the branch changes code outside the module that holds the tests, report the step as
+`⚠️ not run: Gradle reused an old result`, with the two ways out: run it now with `--rerun` after the
+task's name, and make the task always run in the project's build files. Give the command in full,
+with the task that runs the tests (`:{module}:testDebugUnitTest`, say). Never put `--rerun` on an
+umbrella task such as `:{module}:test`: it only starts the others, so nothing runs again. For other test tasks in the list, reusing the result is right: say nothing.
 
 On failure, report the failing task with the relevant part of its output, and what the fix
 involves:
@@ -252,7 +264,7 @@ is `none`, or a check that is only not re-run, is not named there.
 Result levels:
 - **GO** — everything passes
 - **CONDITIONAL GO** — things a reviewer should see that don't block: unverified criteria, rule
-  review findings. These need a decision from the user rather than a fix.
+  review findings, architecture tests Gradle did not run. These need a decision from the user rather than a fix.
 - **NO GO** — the pre-flight failed (CI will fail the same way), the branch conflicts with
   `origin/{{base}}`, or plan and diff disagree in a way that needs resolving first
 

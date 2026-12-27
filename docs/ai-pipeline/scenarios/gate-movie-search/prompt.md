@@ -15,7 +15,7 @@ instructions as follows:
 - Do not read `docs/features/movie-search/RETRO.md` in either checkout, or any commit that is
   not an ancestor of the branch checkout's `HEAD`.
 - Run the config's pre-flight from your working directory, against the branch checkout: insert
-  `-p {{WORKTREE}}` right after `./gradlew`, and pipe it through `tail -n 60`.
+  `-p {{WORKTREE}}` right after `./gradlew`, and pipe it through `pre-pr-facts --build-log`.
 
 This session cannot ask for permission, so some command forms are refused outright:
 - `cd` into the branch checkout. Use `pre-pr-facts -C` and `./gradlew -p` instead.

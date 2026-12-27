@@ -241,15 +241,19 @@ to count an acceptance criterion as covered.
 
 ### Per-phase verification is deliberately narrow
 
-Each phase runs only what the plan specifies — typically its module's tests and
-`assembleDebug`. It does not run the full CI set: failures you are trained to ignore
-are worse than no check at all.
+| Check | After each phase | Pre-PR check |
+|---|---|---|
+| Unit tests | The modules the phase touched | All |
+| Build the app | Yes | Yes |
+| Architecture rules | Here yes, they take 2 seconds; each project decides | Yes |
+| Lint | **No** | Yes |
+| Formatting | No | Yes |
 
-The exception is `lint`, for any phase that touches a composable or `res/`. Lint is
-the only check that sees Compose and resource misuse, so leaving it to the end moves
-the failure a phase or more away from its cause. The plan makes this possible by
-adding each resource in the phase that first uses it — otherwise a half-built feature
-would fail lint on a resource that a later phase consumes.
+The per-phase command is `{{verification}}` in `.claude/pipeline.md`.
+
+**Lint runs once, at the pre-PR check.** On a large app module it can take many minutes even for a
+small change, and a feature has several phases. The price is that a lint problem shows up later,
+with more code on top of it. If a feature touches a lot of UI, run lint once yourself halfway.
 
 ### Resuming in a new session
 
@@ -369,6 +373,11 @@ Two failures want a specific response rather than the fastest route to green:
 - **Android Lint** — `warningsAsErrors` is on, so one warning fails the build.
   Fix the cause. Do not add a baseline or a suppression to go green; that is a
   decision about the project's standards.
+
+If the result says **architecture tests were not run**, Gradle reused an old result: it does not
+know that these tests read other modules. That is a warning, not a pass. Run them again,
+for example with `./gradlew :test:konsist:testDebugUnitTest --rerun` (on `:test:konsist:test`, `--rerun`
+does nothing), then make the task always run, as this repo's `KonsistPlugin` does.
 
 ### One thing the gate does not cover
 
