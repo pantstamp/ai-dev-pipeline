@@ -696,7 +696,7 @@ def check_project_paths():
     `.claude/pipeline.md`; Claude Code's own settings files are the project's too, and `~/.claude/`
     is the user's. Any other `.claude/…` path resolves only when the pipeline is copied into the
     project, not when it is installed machine-wide or as a plugin."""
-    found = re.compile(r"(?<!~/)\.claude/(?!pipeline\.md|settings(\.local)?\.json)")
+    found = re.compile(r"(?<!~/)\.claude/(?!pipeline\.md|pipeline-prices\.json|settings(\.local)?\.json)")
     return [f"{path}:{number}: names a project-relative pipeline path: {line.strip()}"
             for path, number, line in pipeline_lines() if found.search(line)]
 
@@ -802,8 +802,20 @@ def check_plugin_scripts():
     return problems
 
 
+def check_prices_date():
+    """The newest release in the CHANGELOG is dated at most 30 days after the plugin's price list was
+    last compared with the official page. It compares two written dates, not today's, so it fails
+    in the release that forgot the check and never just because time passed."""
+    released = re.search(r"^## \d+\.\d+\.\d+ — (\d{4}-\d\d-\d\d)$", (PLUGIN / "skills" / "CHANGELOG.md").read_text(), re.M)
+    checked = json.loads((PLUGIN / "prices.json").read_text())["checked"]
+    if released and (datetime.date.fromisoformat(released[1]) - datetime.date.fromisoformat(checked)).days > 30:
+        return [f"prices.json was last checked on {checked}, over 30 days before the release of {released[1]}: "
+                "run `plugins/ai-pipeline/bin/pipeline-cost --check-prices`, then update its prices and date"]
+    return []
+
+
 STATIC_CHECKS = (check_project_paths, check_config_names, check_project_config, check_lint_named_once,
-                 check_host_sections, check_plugin_manifest, check_plugin_scripts)
+                 check_host_sections, check_plugin_manifest, check_plugin_scripts, check_prices_date)
 
 
 def static_problems():

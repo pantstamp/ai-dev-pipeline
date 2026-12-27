@@ -56,6 +56,9 @@ git checkout -b {{retro-prefix}}{feature-name}-retro
 - SPEC.md and PLAN.md, and the `pipeline:` version in PLAN.md's header: the release that
   built the feature. A plan written before versioning has none; write `unstamped`
 - Earlier features' `RETRO.md` (in their `{{feature-docs}}`) — for the comparison and for repeats
+- What the feature cost: run `pipeline-cost {feature-name} --markdown`, on its own. It ships with this
+  plugin and reads Claude Code's logs on this machine. If the branch is not `{prefix}{feature-name}`,
+  give it the branch instead. If it finds nothing, leave the cost out and say so
 - **Ask the user** what they found outside review (manual testing, Android Studio, lint or CI
   failures during implementation)
 
@@ -70,6 +73,11 @@ Look for patterns: the same mistake in several places, **a repeat of a lesson fr
 retro** (a lesson that never became a rule), framework-specific mistakes (Compose, coroutines,
 Room) that suggest an outdated or incorrect pattern, and what the gate or reviewer should have
 caught.
+
+**Cost.** Show the user the table and ask whether to put it in RETRO.md. The file is committed, so
+everyone who can read the repository sees it, and it holds only this machine's work. If the report says it used the project's own prices, add that
+the dollars can reveal a confidential price. Add it only on a yes. When a stage cost much more than in earlier retros, look for the reason in what happened (a phase
+built twice, a plan corrected late), and say so when nothing explains it.
 
 ### 4. Route each lesson
 
@@ -105,6 +113,10 @@ What was built; findings by severity; how many fixed; how many merged unaddresse
 The same metrics side by side (findings by severity, fixed before merge, merged unaddressed,
 review waves), with each feature's pipeline version. Say which *kind* of finding changed, not
 just the count, and whether it changed with a pipeline release.
+
+## Cost
+Only if the user agreed. The table, its notes in one line (an estimate at API list prices, a little
+low, only this machine's work), and the comparison with earlier retros that have one.
 
 ## What went well
 Correct patterns and decisions, with evidence from the diff.

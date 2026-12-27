@@ -1,0 +1,387 @@
+#!/usr/bin/env python3
+"""What the work on a branch cost: tokens, active time and dollars at Claude API list prices.
+
+  pipeline-cost                     the current branch
+  pipeline-cost <name>              a feature: its branch and its retro branch, or one exact branch
+  pipeline-cost --all               every branch, most expensive first
+  pipeline-cost ... --markdown      a table to paste into a document
+  pipeline-cost --check-prices      compare the price list with the official pricing page
+
+Reads Claude Code's own logs of this project on this machine. It changes nothing and prints only
+counts, times and names, never what was said. Only --check-prices uses the network: it downloads a
+public page and sends nothing about you or the project.
+
+Who pays other prices than the public ones puts them in the project's .claude/pipeline-prices.json,
+where every key is optional:
+  {"name": "company contract", "multiplier": 0.85, "models": {"claude-opus-5-6":
+    {"input": 3, "write_5m": 4, "write_1h": 6, "read": 0.15, "output": 15}}}
+"multiplier" applies to the public prices. A model listed under "models" costs what is written there.
+"""
+import argparse
+import collections
+import datetime
+import json
+import os
+import re
+import subprocess
+import sys
+import urllib.request
+from pathlib import Path
+
+PRICES = json.loads((Path(__file__).resolve().parent.parent / "prices.json").read_text())
+STAGES = {"product-owner": "Spec", "architect": "Plan", "developer": "Build", "pre-pr-checklist": "Pre-PR check",
+          "review-triage": "Review", "retrospective": "Retrospective"}
+# The pipeline's own agents belong to a stage whatever the session was labelled at that moment.
+AGENTS = {"phase-implementer": "developer", "pre-pr-gate": "pre-pr-checklist"}
+OTHER = "Outside a stage"
+SHARED = {"master", "main", "develop", "HEAD"}
+# A longer silence is a break: a night, a meeting, another task.
+BREAK = datetime.timedelta(minutes=10)
+# After this many days the report asks for a price check: a changed price is otherwise invisible.
+STALE_DAYS = 30
+OWN_PRICES = ".claude/pipeline-prices.json"
+OWN = {}  # what that file holds, once main() has read it
+RATES = ("input", "write_5m", "write_1h", "read", "output")  # the pricing page's column order
+
+
+def git(*args):
+    result = subprocess.run(["git", *args], capture_output=True, text=True)
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
+def log_folders():
+    """This project's log folders: Claude Code names one per working directory, every character that
+    is not a letter or digit turned into `-`. Worktrees of the same repository have their own."""
+    base = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "projects"
+    listed = git("worktree", "list", "--porcelain")
+    if listed is None:
+        sys.exit("pipeline-cost: not in a git repository")
+    roots = [line[len("worktree "):] for line in listed.splitlines() if line.startswith("worktree ")]
+    names = [re.sub(r"[^A-Za-z0-9]", "-", root) for root in roots]
+    folders = {base / name for name in names}
+    folders.update(base.glob(f"{names[0]}--claude-worktrees-*"))  # removed worktrees leave their logs
+    return [folder for folder in sorted(folders) if folder.is_dir()]
+
+
+def feature_of(branch):
+    return re.sub(r"-retro$", "", branch.split("/", 1)[-1])
+
+
+def load_own_prices():
+    """The project's own prices, checked: a typing mistake must not turn into a wrong total."""
+    path = Path(git("rev-parse", "--show-toplevel") or ".") / OWN_PRICES
+    if not path.is_file():
+        return {}
+    try:
+        own = json.loads(path.read_text())
+    except ValueError as error:
+        sys.exit(f"pipeline-cost: {OWN_PRICES} is not valid JSON: {error}")
+
+    def positive(value):
+        return isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0
+
+    problems = []
+    if not isinstance(own, dict):
+        own, problems = {}, ["it must hold one object, { … }"]
+    problems += [f"unknown key {key!r}" for key in own if key not in ("name", "multiplier", "models")]
+    if "multiplier" in own and not positive(own["multiplier"]):
+        problems.append("multiplier must be a number above 0, such as 0.85 for 15% off")
+    models = own.get("models", {})
+    if not isinstance(models, dict):
+        problems.append("models must be an object of model names")
+        models = {}
+    for model, rates in models.items():
+        if not isinstance(rates, dict) or set(rates) != set(RATES) or not all(map(positive, rates.values())):
+            problems.append(f"{model} needs exactly these numbers above 0: {', '.join(RATES)}")
+    if problems:
+        sys.exit(f"pipeline-cost: {OWN_PRICES}: " + "; ".join(problems))
+    return own
+
+
+def known_name(model):
+    """The public name inside a cloud provider's or a dated one: us.anthropic.claude-opus-5-5,
+    claude-haiku-4-5-20251001 and claude-opus-4-5@20251101 hold one."""
+    match = re.search(r"claude-[a-z]+-\d+(?:-\d{1,2})?(?!\d)", model)
+    return match[0] if match else model
+
+
+def price(model):
+    """(the model's rates, what to multiply them by), or None when it has no price here."""
+    models = OWN.get("models", {})
+    for name in (model, known_name(model)):
+        if name in models:
+            return models[name], 1
+    rates = PRICES["models"].get(known_name(model))
+    return rates and (rates, OWN.get("multiplier", 1))
+
+
+def dollars(model, usage):
+    """The price of one API call, or None when the model has no price here."""
+    found = price(model)
+    if found is None:
+        return None
+    rates, multiplier = found
+    stored = usage.get("cache_creation_input_tokens") or 0
+    split = usage.get("cache_creation") or {}
+    hour = split.get("ephemeral_1h_input_tokens") or 0
+    read, fresh = usage.get("cache_read_input_tokens") or 0, usage.get("input_tokens") or 0
+    over = rates.get("over")
+    if over and fresh + read + stored > over["prompt_tokens"]:
+        rates = over
+    total = (fresh * rates["input"] + (stored - hour) * rates["write_5m"] + hour * rates["write_1h"]
+             + read * rates["read"] + (usage.get("output_tokens") or 0) * rates["output"]) / 1e6
+    if usage.get("speed") == "fast" or model.endswith("-fast"):
+        total *= PRICES["fast_multiplier"]
+    if usage.get("inference_geo") == "us":
+        total *= PRICES["us_only_multiplier"]
+    searches = (usage.get("server_tool_use") or {}).get("web_search_requests") or 0
+    return total * multiplier + searches * PRICES["web_search"] * OWN.get("multiplier", 1)
+
+
+def written(message):
+    """How many characters of a call's output its log line holds. Thinking is not logged."""
+    return sum(len(json.dumps(block.get("input")) if block.get("type") == "tool_use" else block.get("text") or "")
+               for block in message.get("content") or [] if isinstance(block, dict))
+
+
+def fill_placeholders(calls):
+    """Some versions log a subagent's call when it starts and never when it ends: no stop reason, and
+    a placeholder of a few output tokens. Estimate those from the text they logged, at the ratio
+    of tokens to characters of the finished calls."""
+    finished = [c for c in calls if c["finished"]]
+    characters = sum(c["characters"] for c in finished)
+    ratio = sum(c["usage"].get("output_tokens") or 0 for c in finished) / characters if characters else 0.5
+    for call in calls:
+        guess = round(call["characters"] * ratio)
+        if not call["finished"] and guess > (call["usage"].get("output_tokens") or 0):
+            call["usage"] = {**call["usage"], "output_tokens": guess}
+            call["guessed"] = True
+
+
+def read_logs(folders):
+    """(calls, moments): one entry per API call, and (time, branch, stage) of every logged step."""
+    sessions = collections.defaultdict(list)
+    for folder in folders:
+        for path in folder.rglob("*.jsonl"):
+            with path.open(errors="ignore") as lines:
+                for line in lines:
+                    if '"timestamp"' not in line or '"gitBranch"' not in line:
+                        continue
+                    try:
+                        entry = json.loads(line)
+                    except ValueError:
+                        continue  # a line cut short when the session was killed
+                    if entry.get("type") in ("assistant", "user") and entry.get("timestamp"):
+                        sessions[entry.get("sessionId")].append(entry)
+    calls, moments = {}, []
+    for session, entries in sessions.items():
+        entries.sort(key=lambda e: e["timestamp"])
+        stage, last_branch = None, None
+        for entry in entries:
+            branch = entry.get("gitBranch") or "HEAD"
+            if last_branch not in (None, branch) and last_branch not in SHARED \
+                    and feature_of(last_branch) != feature_of(branch):
+                stage = None
+            last_branch = branch
+            # Claude Code labels only a skill's first steps, so a stage lasts until the next one.
+            skill = (entry.get("attributionSkill") or "").split(":")[-1]
+            if skill in STAGES:
+                stage = skill
+            agent = AGENTS.get((entry.get("attributionAgent") or "").split(":")[-1])
+            when = datetime.datetime.fromisoformat(entry["timestamp"].replace("Z", "+00:00"))
+            here = STAGES.get(agent or stage, OTHER)
+            moments.append((when, branch, here))
+            message = entry.get("message") or {}
+            usage = message.get("usage")
+            if entry["type"] != "assistant" or not usage or message.get("model") == "<synthetic>":
+                continue
+            # One API call is logged as several lines with the same ids, one per block of its answer.
+            call = calls.setdefault((message.get("id"), entry.get("requestId")), {
+                "branch": branch, "stage": here, "session": session, "model": message.get("model") or "unknown",
+                "usage": usage, "characters": 0, "finished": False, "guessed": False})
+            if (usage.get("output_tokens") or 0) > (call["usage"].get("output_tokens") or 0):
+                call["usage"] = usage
+            call["characters"] += written(message)
+            call["finished"] = call["finished"] or bool(message.get("stop_reason"))
+    calls = list(calls.values())
+    fill_placeholders(calls)
+    return calls, moments
+
+
+def active(times):
+    times = sorted(times)
+    return sum((b - a for a, b in zip(times, times[1:]) if b - a <= BREAK), datetime.timedelta())
+
+
+def total(calls):
+    row = collections.Counter()
+    for call in calls:
+        usage = call["usage"]
+        row["output"] += usage.get("output_tokens") or 0
+        row["read"] += usage.get("cache_read_input_tokens") or 0
+        row["input"] += (usage.get("input_tokens") or 0) + (usage.get("cache_creation_input_tokens") or 0)
+        cost = dollars(call["model"], usage)
+        row["cost"] += cost or 0
+        row["unpriced"] += cost is None
+    return row
+
+
+def short(count):
+    return f"{count / 1e6:.1f}M" if count >= 1e6 else f"{count / 1e3:.0f}k" if count >= 1e3 else str(count)
+
+
+def clock(span):
+    minutes = round(span.total_seconds() / 60)
+    return f"{minutes // 60}h {minutes % 60:02d}m" if minutes >= 60 else f"{minutes}m"
+
+
+def table(head, rows, markdown):
+    if markdown:
+        lines = ["| " + " | ".join(head) + " |", "|---|" + "---:|" * (len(head) - 1)]
+        return "\n".join(lines + ["| " + " | ".join(row) + " |" for row in rows])
+    widths = [max(len(row[i]) for row in [head, *rows]) for i in range(len(head))]
+    return "\n".join("  ".join(cell.ljust(w) if i == 0 else cell.rjust(w)
+                               for i, (cell, w) in enumerate(zip(row, widths))) for row in [head, *rows])
+
+
+def line(name, calls, times):
+    row = total(calls)
+    cost = f"${row['cost']:.2f}" + ("+" if row["unpriced"] else "")
+    return [name, cost, clock(active(times)), short(row["output"]), short(row["input"]), short(row["read"])]
+
+
+HEAD = ["Cost", "Active time", "Output", "New input", "Cached input"]
+
+
+def page_prices(text):
+    """{model id: (its five rates, those for long prompts or None, is it retired?)} from the page's model table."""
+    found, long_prompts = {}, {}
+    for row in text.splitlines():
+        cells = [cell.strip() for cell in row.strip().strip("|").split("|")]
+        name = re.match(r"Claude (\w+) (\d+(?:\.\d+)?)", cells[0])
+        amounts = [re.match(r"\$([\d.]+) / MTok", cell) for cell in cells[1:]]
+        if len(cells) != 1 + len(RATES) or not name or not all(amounts):
+            continue
+        model = f"claude-{name[1].lower()}-{name[2].replace('.', '-')}"
+        rates = {key: float(amount[1]) for key, amount in zip(RATES, amounts)}
+        if "prompts over" in cells[0]:
+            long_prompts[model] = rates
+        else:
+            limited = "retired" in cells[0] or "limited availability" in cells[0]
+            found[model] = (rates, limited)
+    return {model: (rates, long_prompts.get(model), limited) for model, (rates, limited) in found.items()}
+
+
+def check_prices():
+    """0 when every price matches the page, 1 when one differs, 2 when the page cannot be read."""
+    page = PRICES["source"] + ".md"
+    try:
+        # The site refuses Python's default client name, so the script gives its own.
+        request = urllib.request.Request(page, headers={"User-Agent": "pipeline-cost"})
+        with urllib.request.urlopen(request, timeout=30) as response:
+            live = page_prices(response.read().decode())
+    except (OSError, ValueError) as error:
+        print(f"Could not download {page}: {error}\nNothing was compared.")
+        return 2
+    if not any(model in live for model in PRICES["models"]):
+        print(f"Could not find the price table in {page}; its layout may have changed.\nNothing was compared.")
+        return 2
+    different, missing = [], []
+    for model, rates in PRICES["models"].items():
+        if model not in live:
+            missing.append(model)
+            continue
+        for label, ours, theirs in ((model, rates, live[model][0]), (f"{model}, long prompts", rates.get("over"), live[model][1])):
+            if not ours and not theirs:
+                continue
+            for key in RATES:
+                old, new = (ours or {}).get(key), (theirs or {}).get(key)
+                if old != new:
+                    different.append(f"  {label}: {key} is {old} here and {new} on the page")
+    new = [model for model, (_, _, limited) in live.items() if model not in PRICES["models"] and not limited]
+    print(f"Compared {len(PRICES['models']) - len(missing)} models with {PRICES['source']}")
+    if different:
+        print("DIFFERENT, in dollars per million tokens:\n" + "\n".join(different))
+    if new:
+        print(f"NEW on the page, not priced here: {', '.join(new)}")
+    if missing:
+        print(f"No longer on the page, not compared: {', '.join(missing)}")
+    if different or new:
+        print("Reports use the old prices until the plugin's prices.json is updated.")
+        return 1
+    print("Every public price matches.")
+    return 0
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="pipeline-cost", description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("name", nargs="?", help="a feature name or a branch; default: the current branch")
+    parser.add_argument("--all", action="store_true", help="every branch")
+    parser.add_argument("--markdown", action="store_true", help="print Markdown tables")
+    parser.add_argument("--check-prices", action="store_true", help="compare the price list with the pricing page")
+    args = parser.parse_args()
+    if args.check_prices:
+        sys.exit(check_prices())
+    folders = log_folders()
+    OWN.update(load_own_prices())
+    calls, moments = read_logs(folders)
+    if not calls:
+        sys.exit("pipeline-cost: no Claude Code logs for this project on this machine")
+
+    if args.all:
+        branches = {c["branch"] for c in calls}
+        ranked = sorted(branches, key=lambda b: -total([c for c in calls if c["branch"] == b])["cost"])
+        rows = [line(b, [c for c in calls if c["branch"] == b], [t for t, at, _ in moments if at == b]) for b in ranked]
+        shown = calls
+        print(table(["Branch", *HEAD], rows, args.markdown))
+    else:
+        name = args.name or git("branch", "--show-current") or "HEAD"
+        known = {c["branch"] for c in calls}
+        branches = {name} if "/" in name or name in SHARED else {b for b in known if feature_of(b) == name}
+        shown = [c for c in calls if c["branch"] in branches]
+        if not shown:
+            sys.exit(f"pipeline-cost: no logged work on {name} on this machine. Try --all")
+        mine = [(t, stage) for t, at, stage in moments if at in branches]
+        print(f"{name}: {', '.join(sorted(branches))}")
+        first, last = min(t for t, _ in mine), max(t for t, _ in mine)
+        print(f"{first:%Y-%m-%d} to {last:%Y-%m-%d}, {len({c['session'] for c in shown})} session(s)\n")
+        rows = [line(stage, [c for c in shown if c["stage"] == stage], [t for t, s in mine if s == stage])
+                for stage in [*STAGES.values(), OTHER] if any(c["stage"] == stage for c in shown)]
+        rows.append(line("Total", shown, [t for t, _ in mine]))
+        print(table(["Stage", *HEAD], rows, args.markdown))
+        models = collections.defaultdict(list)
+        for call in shown:
+            models[call["model"]].append(call)
+        print("\nBy model: " + ", ".join(f"{m} ${total(c)['cost']:.2f}" for m, c in
+                                       sorted(models.items(), key=lambda kv: -total(kv[1])["cost"])))
+
+    unknown = sorted({c["model"] for c in shown if price(c["model"]) is None})
+    if unknown:
+        print(f"\nNOT COUNTED in dollars, no price known (marked +): {', '.join(unknown)}")
+    guessed = sum(c["guessed"] for c in shown)
+    if guessed:
+        print(f"\n{guessed} of {len(shown)} calls were logged without their final output count; theirs is estimated.")
+    public = f"Claude API list prices checked on {PRICES['checked']}"
+    if OWN:
+        parts = [f"{public}, times {OWN['multiplier']}" if "multiplier" in OWN else public]
+        if OWN.get("models"):
+            parts.append(f"own prices for {', '.join(OWN['models'])}")
+        print(f"\nPRICES USED: {OWN.get('name', 'this project')} ({OWN_PRICES}): {'; '.join(parts)}")
+        basis = "these prices"
+    else:
+        basis = public
+        if any("anthropic." in c["model"] or "@" in c["model"] for c in shown):
+            print("\nSome models ran through a cloud provider, whose prices can differ from the list prices used here. "
+                  f"Put them in {OWN_PRICES}.")
+    print(f"\nDollars are an estimate at {basis}; on a subscription they are not your bill.\nThe real cost is up to about 20% higher: Claude Code does not log every "
+          f"background call.\nOnly work done on this machine is counted. Active time leaves out breaks over "
+          f"{BREAK.seconds // 60} minutes.")
+    age = (datetime.date.today() - datetime.date.fromisoformat(PRICES["checked"])).days
+    if age > STALE_DAYS and any(known_name(c["model"]) not in OWN.get("models", {}) for c in shown):
+        print(f"\nPRICES MAY BE OLD: last checked {age} days ago. To compare them with the official page, run "
+              "`pipeline-cost --check-prices`.")
+
+
+if __name__ == "__main__":
+    main()

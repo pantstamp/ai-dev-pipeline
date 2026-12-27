@@ -456,6 +456,9 @@ It pulls the review comments, counts findings by severity, compares against earl
 retros, and writes `RETRO.md` with proposed changes, then opens a docs PR with the ones
 you approve.
 
+It also shows what the feature cost and asks whether to put the table in `RETRO.md`. That file is
+committed, so everyone who can read the repository sees it.
+
 **This is the step that closes the loop.** A mistake Claude made once it will
 make again, unless something changes. Two things can change:
 
@@ -479,6 +482,33 @@ that feature had never existed? If not, it belongs in `RETRO.md`.
 
 `docs/features/watched-movies/RETRO.md` is a worked example, including the
 baseline numbers a future retrospective is compared against.
+
+---
+
+## Any time — What did it cost?
+
+```
+/ai-pipeline:cost-report
+
+What did user-profiles cost?
+```
+
+It shows dollars, active time and tokens for each stage, from Claude Code's logs on your machine.
+Your logs never leave it. In a terminal of this repo, `plugins/ai-pipeline/bin/pipeline-cost --all`
+lists every branch.
+
+Read the numbers for what they are:
+- **Dollars are an estimate at API list prices.** On a subscription they are not your bill.
+- **They read a little low,** by up to about 20%, because Claude Code does not log every background call.
+- **Prices can change.** The report warns you when its price list was last checked over 30 days ago;
+  `pipeline-cost --check-prices` compares it with the official page.
+- **Your company may pay other prices.** Ask whoever manages its Claude account or cloud bill. Then put
+  them in the project's `.claude/pipeline-prices.json`, for example `{ "multiplier": 0.85 }` for 15%
+  off. Such prices are often confidential, so ask before you commit the file, and never commit it to a
+  public repository. This one ignores it.
+- **Only your machine is counted.** A teammate's work on the same branch is missing.
+
+To skip the permission prompt, allow `Bash(pipeline-cost *)` in the project's `.claude/settings.json`.
 
 ---
 
