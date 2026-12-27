@@ -69,7 +69,10 @@ table; every cell where work is pending or running names its test:
 |---|---|---|---|---|---|
 | `Refresh` | ignored — `shouldIgnoreRefreshWhenIdle` | … | … | … | … |
 
-### Verification
+### Pull requests
+Added by the PR planner. Without it, the plan is one PR.
+
+## Verification
 {date} · {verdict} · {N} findings — or "Skipped by the user", or "Not run" and why.
 - **Fixed** — {finding, in a few words}
 - **Decided by the user** — {finding: the choice}

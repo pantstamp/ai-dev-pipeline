@@ -358,7 +358,9 @@ git add {{feature-docs}}/PLAN.md
 git commit -m "docs({feature-name}): add implementation plan"
 ```
 
-Tell the user the path and that the developer skill executes it phase by phase.
+Tell the user the path. The next step is the `ai-pipeline:pr-planner` skill, which decides whether this becomes
+one PR or several; then the developer skill builds it phase by phase. Offer to go on with the first. For a
+small change that is clearly one PR, name the developer skill directly.
 
 ## Key principles
 

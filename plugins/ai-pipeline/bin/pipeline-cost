@@ -2,7 +2,7 @@
 """What the work on a branch cost: tokens, active time and dollars at Claude API list prices.
 
   pipeline-cost                     the current branch
-  pipeline-cost <name>              a feature: its branch and its retro branch, or one exact branch
+  pipeline-cost <name>              a feature: its branches and its retro branch, or one exact branch
   pipeline-cost --all               every branch, most expensive first
   pipeline-cost ... --markdown      a table to paste into a document
   pipeline-cost --check-prices      compare the price list with the official pricing page
@@ -64,7 +64,8 @@ def log_folders():
 
 
 def feature_of(branch):
-    return re.sub(r"-retro$", "", branch.split("/", 1)[-1])
+    """feature/search, feature/search--screen (one of several PRs) and docs/search-retro are one feature."""
+    return re.sub(r"-retro$", "", branch.split("/", 1)[-1]).split("--")[0]
 
 
 def load_own_prices():

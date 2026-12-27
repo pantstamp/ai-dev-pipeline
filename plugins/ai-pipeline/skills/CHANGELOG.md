@@ -15,7 +15,7 @@ shows both lines, filled in, when they are missing. Take `lint` out of `{{verifi
 there, and add the architecture-rule task if it runs in seconds. Plans written earlier still name
 lint in their phases: remove it there too. `{{issues}}` can now be Jira. **Add the new name `{{pipeline-files}}`**: `committed` keeps everything as it
 was. **Add the new name `{{lessons}}`**: a path such as `docs/features/LESSONS.md`, an existing file of
-yours, or `none`. **Add the new name `{{good-examples}}`**: features worth copying, or `none`. Without them a stage that needs one stops and says so.
+yours, or `none`. **Add the new name `{{good-examples}}`**: features worth copying, or `none`. **Add the new name `{{pr-size}}`**, such as `500`. Without them a stage that needs one stops and says so.
 
 ### All stages
 - **Private mode**, for someone who uses the pipeline in a project whose team does not. The new required
@@ -73,6 +73,16 @@ yours, or `none`. **Add the new name `{{good-examples}}`**: features worth copyi
 - **No phase runs lint any more**, not even one that touches UI. On a large app module it takes many
   minutes per phase; the pre-PR check runs it once for the whole branch. `{{verification}}` is the
   whole per-phase command, so a project decides in one place what each phase runs.
+
+### PR planner (new)
+- **`/ai-pipeline:pr-planner` suggests one PR or several**, after the plan is verified. Each PR is one or more
+  whole phases, can be merged alone and leaves the app working. The split is a table in `PLAN.md`, which stays
+  one file. `{{pr-size}}` is the size above which it suggests a split; the user decides.
+- **It creates one Jira subtask per PR**, only after the user approved the exact text. It looks for existing
+  ones first, and checks the first one it created before it makes the others.
+- **The stages work on one PR at a time.** The developer builds one PR's phases and can start the next while the
+  first is in review, on this machine only: it is pushed when the earlier one is merged. So the team sees
+  one normal PR at a time. The pre-PR check judges only that PR's files and criteria.
 
 ### Cost report (new)
 - **`/ai-pipeline:cost-report` shows what a feature cost**, per stage: estimated dollars, active time

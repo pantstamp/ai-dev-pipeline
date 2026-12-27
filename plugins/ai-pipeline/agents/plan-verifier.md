@@ -164,8 +164,7 @@ When the plan has composables:
 - Manual device checks are listed, at least one quick pass before the PR
 - Data loss and migrations, private data, accessibility, process death, existing users: report one only
   when this feature touches it and the plan is silent
-- A very large plan (as a guide, over 1,500 added lines or 40 files) says how it is split into PRs, or why
-  it is not
+- How the plan is cut into PRs is not yours to judge: that is decided after you
 
 ## Report
 
