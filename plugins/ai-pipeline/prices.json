@@ -1,6 +1,6 @@
 {
   "source": "https://platform.claude.com/docs/en/about-claude/pricing",
-  "checked": "2026-12-27",
+  "checked": "2026-12-29",
   "unit": "USD per million tokens, Claude API list price",
   "web_search": 0.01,
   "fast_multiplier": 2,

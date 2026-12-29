@@ -88,7 +88,7 @@ token; it can move to its own repo later by changing one line in each consumer.
 Each developer then runs, once, in the project:
 
 ```
-claude plugin marketplace add "https://github.com/pantstamp/ai-dev-pipeline.git#pipeline-v4.0.0" --scope project --sparse .claude-plugin plugins
+claude plugin marketplace add "https://github.com/pantstamp/ai-dev-pipeline.git#pipeline-v4.0.1" --scope project --sparse .claude-plugin plugins
 claude plugin install ai-pipeline@ai-pipeline --scope project
 ```
 
@@ -102,7 +102,7 @@ pinned to the tag, and enables the plugin:
       "source": {
         "source": "git",
         "url": "https://github.com/pantstamp/ai-dev-pipeline.git",
-        "ref": "pipeline-v4.0.0",
+        "ref": "pipeline-v4.0.1",
         "sparsePaths": [".claude-plugin", "plugins"]
       }
     }

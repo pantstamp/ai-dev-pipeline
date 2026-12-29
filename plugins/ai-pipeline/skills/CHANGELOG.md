@@ -7,7 +7,16 @@ pipeline sections of `CLAUDE.md`. Each release is tagged
 
 Entries are grouped by stage and say what changed and why.
 
-## Unreleased
+## 4.0.1 — 2026-12-29
+
+Private mode and the cost report now work when the project is one folder of a larger repository. **Patch**: two
+scripts are fixed, and no skill, agent, setting or hook changed. **Released with no scenario run**, because no
+scenario uses either script, so none could break. `eval.py check` passes, with a new check for each script that
+fails on the 4.0.0 one, and both were run on a real repository with this layout.
+
+**Upgrading a project:** move `ref` to `pipeline-v4.0.1`, then run the two update commands
+(`docs/AI_PIPELINE_ROADMAP.md` §2). From 3.x, follow the steps under 4.0.0 too. In private mode, with the project
+in a subfolder, run `pipeline-private` there once: 4.0.0 could not tell whether the files were hidden.
 
 ### All stages
 - **`pipeline-private` works when the project is one folder of a larger repository.** It looked for
