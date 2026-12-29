@@ -15,6 +15,12 @@ Entries are grouped by stage and say what changed and why.
   check before a push never ran. It now takes the nearest one, from the current folder up to the root, and reads
   the config's paths from there. `eval.py check` tests it with the project at the root and in a subfolder.
 
+### Cost report
+- **It counts sessions started in any folder of the repository.** `pipeline-cost` read only the logs of sessions
+  started at the repository's root, so for a project in a subfolder it said there were no logs, or showed too low
+  a cost without a word. It now reads the start folder from the logs, so a repository with a similar name is
+  not counted. `.claude/pipeline-prices.json` is also found in the project's folder. `eval.py check` tests both.
+
 ## 4.0.0 — 2026-12-27
 
 The next version: private mode, a verified plan, a PR planner, a quick fix, Jira, a cost report and the
