@@ -7,6 +7,14 @@ pipeline sections of `CLAUDE.md`. Each release is tagged
 
 Entries are grouped by stage and say what changed and why.
 
+## Unreleased
+
+### All stages
+- **`pipeline-private` works when the project is one folder of a larger repository.** It looked for
+  `.claude/pipeline.md` only at the repository's root, so in such a project it stopped with "is missing" and the
+  check before a push never ran. It now takes the nearest one, from the current folder up to the root, and reads
+  the config's paths from there. `eval.py check` tests it with the project at the root and in a subfolder.
+
 ## 4.0.0 — 2026-12-27
 
 The next version: private mode, a verified plan, a PR planner, a quick fix, Jira, a cost report and the

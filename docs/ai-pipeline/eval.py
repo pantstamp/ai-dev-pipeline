@@ -910,9 +910,52 @@ def check_agent_guard():
     return problems
 
 
+def check_private_mode():
+    """`pipeline-private` finds the project and hides its files, also when the project is one folder of
+    a larger repository, and still notices what it is there to notice."""
+    script = PLUGIN / "bin" / "pipeline-private"
+    values = {"base": "main", "feature-docs": "docs/features/{feature-name}", "pipeline-files": "private",
+              "lessons": "docs/LESSONS.md"}
+    files = (".claude/pipeline.md", "docs/features/search/SPEC.md", "docs/LESSONS.md")
+    problems = []
+    for folder in (".", "mobile/android"):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            project = root / folder
+            source = project / "app" / "src"
+            source.mkdir(parents=True)
+            git("init", "-q", "-b", "main", cwd=root)
+            git(*EVAL_GIT, "commit", "-q", "--allow-empty", "-m", "start", cwd=root)
+            for file in files:
+                (project / file).parent.mkdir(parents=True, exist_ok=True)
+                (project / file).write_text("private\n")
+            (project / files[0]).write_text("".join(f"| `{{{{{k}}}}}` | `{v}` | no | x |\n" for k, v in values.items()))
+
+            def expect(code, where, *args):
+                run = subprocess.run([sys.executable, str(script), *args], cwd=where, capture_output=True, text=True)
+                if run.returncode != code:
+                    problems.append(f"{script.relative_to(REPO)}: {' '.join(args) or 'status'} in {where.relative_to(root)}, "
+                                    f"project in {folder}: exit code {run.returncode} instead of {code}: "
+                                    f"{(run.stdout + run.stderr).strip()[:200]}")
+
+            expect(1, project)
+            expect(0, project, "hide")
+            expect(0, source)
+            expect(0, project, "check")
+            left = git("status", "--porcelain", "--untracked-files=all", cwd=root)
+            if left:
+                problems.append(f"{script.relative_to(REPO)}: project in {folder}: git still sees {left}")
+            if project != root:
+                expect(2, root)
+            git("switch", "-q", "-c", "feature/search", cwd=root)
+            git(*EVAL_GIT, "commit", "-q", "--allow-empty", "-m", "Build phase 1 of PLAN.md", cwd=root)
+            expect(1, project, "check")
+    return problems
+
+
 STATIC_CHECKS = (check_project_paths, check_config_names, check_project_config, check_lint_named_once,
                  check_host_sections, check_plugin_manifest, check_plugin_scripts, check_agent_guard,
-                 check_prices_date)
+                 check_private_mode, check_prices_date)
 
 
 def static_problems():

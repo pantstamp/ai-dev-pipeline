@@ -7,7 +7,8 @@
                                         files, commits or messages, or in a PR text saved in FILE?
 
 `hide` adds lines to .git/info/exclude and changes nothing else; the other two change nothing. None
-of them uses the network. Exit code: 0 all private, 1 something is visible, 2 it could not check.
+of them uses the network. Run it in the project's folder or below; the repository may hold more than
+the project. Exit code: 0 all private, 1 something is visible, 2 it could not check.
 """
 import argparse
 import os
@@ -37,23 +38,32 @@ def git(*args, may_fail=False):
     return result.stdout if result.returncode == 0 else ""
 
 
-def config(root):
-    path = root / CONFIG
-    if not path.is_file():
-        stop(f"{CONFIG} is missing")
-    rows = re.findall(r"^\| `\{\{([a-z-]+)\}\}` \| (.*?) \| (?:yes|no) \| ", path.read_text(), re.M)
+def project_folder(root):
+    """The nearest folder with a CONFIG, from here up to the repository's root, and relative to that
+    root: a project can be one folder of a larger repository."""
+    here = Path(git("rev-parse", "--show-prefix").rstrip("\n"))
+    for folder in (here, *here.parents):
+        if (root / folder / CONFIG).is_file():
+            return folder
+    stop(f"{CONFIG} is missing in this folder and in those above it. Run this in the project's folder")
+
+
+def config(project):
+    text = (project / CONFIG).read_text()
+    rows = re.findall(r"^\| `\{\{([a-z-]+)\}\}` \| (.*?) \| (?:yes|no) \| ", text, re.M)
     return {name: value.strip().strip("`") for name, value in rows}
 
 
-def patterns(values):
-    """Exclude patterns, from the repository's root."""
+def patterns(values, project):
+    """Exclude patterns, from the repository's root. The config's paths start at the project's folder."""
     docs = values.get("feature-docs") or stop("{{feature-docs}} is missing in " + CONFIG)
     folder = re.sub(r"\{[^}]*\}", "*", docs).strip("/")
-    found = [f"/{folder}/{name}" for name in FEATURE_FILES] + [f"/{name}" for name in PROJECT_FILES]
+    found = [f"{folder}/{name}" for name in FEATURE_FILES] + list(PROJECT_FILES)
     lessons = values.get("lessons", "none")
-    if lessons != "none" and not lessons.startswith(("~", "/")):  # else it is outside the repository
-        found.append("/" + lessons)
-    return found
+    if lessons != "none" and not lessons.startswith(("~", "/")):
+        found.append(lessons)
+    paths = [os.path.normpath(project / path) for path in found]
+    return ["/" + path for path in paths if not path.startswith("../")]  # those are outside the repository
 
 
 def start_of(values):
@@ -155,15 +165,16 @@ def main():
     args = parser.parse_args()
     root = Path(git("rev-parse", "--show-toplevel").strip())
     text = os.path.abspath(args.text) if args.text else None
+    project = project_folder(root)
     os.chdir(root)
-    values = config(root)
+    values = config(root / project)
     mode = values.get("pipeline-files")
     if mode not in ("private", "committed"):
         stop("{{pipeline-files}} must be `committed` or `private` in " + CONFIG)
     if mode == "committed":
         print("This project commits its pipeline files; there is nothing to hide.")
         return 0
-    names = patterns(values)
+    names = patterns(values, project)
     if args.action == "hide":
         return int(hide(names, values))
     if args.action == "check":
