@@ -120,6 +120,9 @@ the commit they were taken at.
 
 ## Status
 
+`pipeline-v4.0.1` (2026-12-29) only fixes the scripts `pipeline-private` and `pipeline-cost`. No scenario uses them, so
+it needed no run; `eval.py check` now tests both. The results below are still those of 4.0.0.
+
 `pipeline-v4.0.0` (2026-12-27) changes behaviour, but was released on a short check instead of the full rule below:
 one run per scenario, no same-day comparison with 3.0.1. A full suite takes nearly six hours and costs over $100,
 and every project stays on its pinned version until it chooses to move. So a drop in how often a stage

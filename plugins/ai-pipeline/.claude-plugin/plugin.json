@@ -1,6 +1,6 @@
 {
   "name": "ai-pipeline",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "description": "Spec, plan, build, gate, review and retro skills for Android projects, with a read-only pre-PR gate agent. Each project describes itself in .claude/pipeline.md.",
   "author": {
     "name": "Pantelis Stampoulis"

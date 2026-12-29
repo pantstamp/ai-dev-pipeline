@@ -52,7 +52,7 @@ tested before they are tagged. The suite is in [`docs/ai-pipeline/`](docs/ai-pip
 - **The full rule, for a change in behaviour:** three runs per scenario (3 of 3 passes, 2 of 3 is a warning, less
   fails), and none may score worse than the previous release, **run the same day**.
 - **Not every release used it.** 4.0.0 had one run per scenario and no comparison; 3.0.0 and 3.0.1 only changed
-  packaging and names. The [CHANGELOG](plugins/ai-pipeline/skills/CHANGELOG.md) says which rule each release
+  packaging and names, and 4.0.1 only fixed two scripts that no scenario uses. The [CHANGELOG](plugins/ai-pipeline/skills/CHANGELOG.md) says which rule each release
   used and what was not tested.
 - **Why the same day:** on 2026-10-20 the released 2.0.0 scored 1 of 3 on the architect, where it
   had scored 3 of 3 five days earlier, with no change to the pipeline. Model behaviour drifts, so an
@@ -69,7 +69,7 @@ The harness is [`eval.py`](docs/ai-pipeline/eval.py), a script around `claude -p
 In the project, once per developer:
 
 ```bash
-claude plugin marketplace add "https://github.com/pantstamp/ai-dev-pipeline.git#pipeline-v4.0.0" --scope project --sparse .claude-plugin plugins
+claude plugin marketplace add "https://github.com/pantstamp/ai-dev-pipeline.git#pipeline-v4.0.1" --scope project --sparse .claude-plugin plugins
 claude plugin install ai-pipeline@ai-pipeline --scope project
 ```
 
@@ -82,7 +82,7 @@ The first developer commits the `.claude/settings.json` these write, which pins 
       "source": {
         "source": "git",
         "url": "https://github.com/pantstamp/ai-dev-pipeline.git",
-        "ref": "pipeline-v4.0.0",
+        "ref": "pipeline-v4.0.1",
         "sparsePaths": [".claude-plugin", "plugins"]
       }
     }
@@ -109,6 +109,7 @@ release passed and what a project must do to take it.
 
 | Version | Date | What |
 |---|---|---|
+| 4.0.1 | 2026-12-29 | Private mode and the cost report work in a project below the git root |
 | 4.0.0 | 2026-12-27 | Private mode, verified plans, PR planner, quick fix, Jira, cost report |
 | 3.0.1 | 2026-10-28 | The repository renamed to `ai-dev-pipeline` |
 | 3.0.0 | 2026-10-23 | Shipped as the `ai-pipeline` Claude Code plugin |
