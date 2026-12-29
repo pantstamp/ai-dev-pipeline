@@ -49,16 +49,40 @@ def git(*args):
     return result.stdout.strip() if result.returncode == 0 else None
 
 
+def log_name(folder):
+    """Claude Code's name for the logs of the sessions started in this folder."""
+    return re.sub(r"[^A-Za-z0-9]", "-", folder)
+
+
+def started_in(logs):
+    """The folder these logs' sessions were started in, or None. The name alone does not tell: app/mobile
+    and app-mobile get the same one. A session can also change folder, so not every step names it."""
+    for path in logs.glob("*.jsonl"):
+        with path.open(errors="ignore") as lines:
+            for line in lines:
+                if '"cwd"' not in line:
+                    continue
+                try:
+                    folder = json.loads(line).get("cwd")
+                except ValueError:
+                    continue  # a line cut short when the session was killed
+                if folder and log_name(folder) == logs.name:
+                    return Path(folder)
+    return None
+
+
 def log_folders():
-    """This project's log folders: Claude Code names one per working directory, every character that
-    is not a letter or digit turned into `-`. Worktrees of the same repository have their own."""
+    """This repository's log folders: Claude Code has one per folder a session was started in, which can
+    be any folder of the repository. Worktrees of the same repository have their own."""
     base = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "projects"
     listed = git("worktree", "list", "--porcelain")
     if listed is None:
         sys.exit("pipeline-cost: not in a git repository")
     roots = [line[len("worktree "):] for line in listed.splitlines() if line.startswith("worktree ")]
-    names = [re.sub(r"[^A-Za-z0-9]", "-", root) for root in roots]
+    names = [log_name(root) for root in roots]
     folders = {base / name for name in names}
+    below = {logs for name in names for logs in base.glob(f"{name}-*")} - folders
+    folders.update(logs for logs in below if (start := started_in(logs)) and any(map(start.is_relative_to, roots)))
     folders.update(base.glob(f"{names[0]}--claude-worktrees-*"))  # removed worktrees leave their logs
     return [folder for folder in sorted(folders) if folder.is_dir()]
 
@@ -69,9 +93,11 @@ def feature_of(branch):
 
 
 def load_own_prices():
-    """The project's own prices, checked: a typing mistake must not turn into a wrong total."""
-    path = Path(git("rev-parse", "--show-toplevel") or ".") / OWN_PRICES
-    if not path.is_file():
+    """The project's own prices, checked: a typing mistake must not turn into a wrong total. The nearest
+    file counts, from here up to the repository's root: a project can be one folder of a larger repository."""
+    root, here = Path(git("rev-parse", "--show-toplevel") or "."), Path(git("rev-parse", "--show-prefix") or "")
+    path = next((p for folder in (here, *here.parents) if (p := root / folder / OWN_PRICES).is_file()), None)
+    if path is None:
         return {}
     try:
         own = json.loads(path.read_text())

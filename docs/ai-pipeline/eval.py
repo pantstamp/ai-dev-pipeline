@@ -953,9 +953,41 @@ def check_private_mode():
     return problems
 
 
+def check_cost_folders():
+    """`pipeline-cost` counts the sessions started anywhere in the repository and none of another one with
+    a similar name, and finds the project's own prices when the project is one folder of the repository."""
+    script = PLUGIN / "bin" / "pipeline-cost"
+    problems = []
+    with tempfile.TemporaryDirectory() as temp:
+        temp = Path(temp).resolve()
+        root, logs = temp / "app", temp / "config" / "projects"
+        project = root / "mobile"
+        (project / ".claude").mkdir(parents=True)
+        (project / ".claude" / "pipeline-prices.json").write_text('{"name": "own-prices", "multiplier": 0.5}')
+        git("init", "-q", "-b", "main", cwd=root)
+        for folder, branch in ((root, "feature/at-root"), (project, "feature/below"), (temp / "app-server", "feature/elsewhere")):
+            target = logs / re.sub(r"[^A-Za-z0-9]", "-", str(folder))
+            target.mkdir(parents=True)
+            step = {"type": "assistant", "timestamp": "2026-01-01T10:00:00Z", "gitBranch": branch, "sessionId": branch,
+                    "requestId": branch, "message": {"id": branch, "model": DEFAULT_MODEL, "stop_reason": "end_turn",
+                                                     "usage": {"input_tokens": 10, "output_tokens": 10}}}
+            moved = {**step, "cwd": str(temp)}  # a step after a `cd` out of the start folder
+            (target / "session.jsonl").write_text("".join(json.dumps(s) + "\n" for s in (moved, {**step, "cwd": str(folder)})))
+        for where, own in ((root, False), (project, True)):
+            run = subprocess.run([sys.executable, str(script), "--all"], cwd=where, capture_output=True, text=True,
+                                 env={**os.environ, "CLAUDE_CONFIG_DIR": str(temp / "config")})
+            shown = run.stdout + run.stderr
+            for text, expected in (("feature/at-root", True), ("feature/below", True), ("feature/elsewhere", False),
+                                   ("own-prices", own)):
+                if (text in shown) != expected:
+                    problems.append(f"{script.relative_to(REPO)}: run in {where.relative_to(temp)}: "
+                                    f"{'misses' if expected else 'should not show'} {text}")
+    return problems
+
+
 STATIC_CHECKS = (check_project_paths, check_config_names, check_project_config, check_lint_named_once,
                  check_host_sections, check_plugin_manifest, check_plugin_scripts, check_agent_guard,
-                 check_private_mode, check_prices_date)
+                 check_private_mode, check_cost_folders, check_prices_date)
 
 
 def static_problems():
